@@ -31,7 +31,7 @@ export function questsCard(p) {
     h('div', { class: 'quests-head' }, h('h3', {}, "🗺️ Today's quests"), h('small', { class: 'muted' }, left ? `${3 - left} of 3 done` : 'All done! 🎉')),
     qs.list.map(q => h('div', { class: `quest ${q.done ? 'done' : ''}` },
       h('span', { class: 'quest-emoji' }, q.done ? '✅' : questById(q.id).emoji),
-      h('div', { class: 'quest-body' }, h('b', {}, questText(q)), q.done ? null : bar(q.progress / q.goal)),
+      h('div', { class: 'quest-body' }, questById(q.id).href && !q.done ? h('a', { class: 'quest-link', href: questById(q.id).href }, h('b', {}, questText(q))) : h('b', {}, questText(q)), q.done ? null : bar(q.progress / q.goal)),
       h('span', { class: 'quest-reward' }, q.done ? 'Done' : `${q.progress}/${q.goal} · ${questById(q.id).coins} 🪙`))),
     h('p', { class: 'small muted quests-bonus' }, qs.bonus ? `Bonus earned: +${ALL_DONE_BONUS} 🪙 and a sticker!` : `Finish all 3 for +${ALL_DONE_BONUS} 🪙 and a sticker!`));
 }

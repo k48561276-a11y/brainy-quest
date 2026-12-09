@@ -449,13 +449,25 @@ export function genRound(rng, level = 2) {
 const span = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
 
 // as, bs: the factors to draw from.
-export function genMulFacts(rng, as = span(2, 12), bs = as) {
+// focus: tables to lean on (the player's weak ones); half the facts come from them when the tier allows.
+export function genMulFacts(rng, as = span(2, 12), bs = as, focus = []) {
+  const near = focus.filter(n => as.includes(n));
+  if (near.length && rng() < 0.5) as = near;
   const [a, b] = rng() < 0.5 ? [pick(as, rng), pick(bs, rng)] : [pick(bs, rng), pick(as, rng)];
   const seq = Array.from({ length: Math.min(b, a) }, (_, k) => (k + 1) * Math.max(a, b));
   return {
     kind: 'input', prompt: `<span class="big-num">${a} × ${b} = ?</span>`, answer: a * b,
     steps: [`${a} × ${b} is the same as ${Math.min(a, b)} groups of ${Math.max(a, b)}.`, `Count by ${Math.max(a, b)}s: ${seq.join(', ')}.`],
   };
+}
+
+// The times tables a player has practised but not mastered (under 3 stars, or under 80% right lately),
+// weakest first, at most 3: Times tables leans on them.
+export function weakTables(recs = {}) {
+  return TABLES.map(n => [n, recs[`mul-${n}s`]])
+    .filter(([, r]) => r?.attempts > 0 && ((r.stars || 0) < 3 || (recentAccuracy(r) ?? 1) < 0.8))
+    .sort(([, x], [, y]) => (x.stars || 0) - (y.stars || 0) || (recentAccuracy(x) ?? 1) - (recentAccuracy(y) ?? 1))
+    .slice(0, 3).map(([n]) => n);
 }
 
 // One times table (2 to 11), each taught with its own trick.

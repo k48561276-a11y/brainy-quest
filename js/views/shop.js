@@ -4,12 +4,13 @@ import { screen } from './common.js';
 import { profile, save } from '../store.js';
 import { ACHIEVEMENTS } from '../shared/achievements.js';
 import { sfx } from '../shared/sound.js';
-import { runAchievements } from '../shared/rewards.js';
+import { runAchievements, questUpdate } from '../shared/rewards.js';
 import { confetti } from '../shared/confetti.js';
 import { render as rerender } from '../router.js';
 import { FREE_AVATARS, AVATARS, THEMES } from '../shared/shop.js';
 import { SLOTS, gearInSlot, gearId, ensureBuddy, isWorn, toggleWear, wearItem, takeAllOff, wornList, OUTFITS, sameOutfit, saveOutfit, wearOutfit, forgetOutfit } from '../shared/buddy.js';
 import { buddyFace } from './buddy.js';
+import { questText } from '../shared/quests.js';
 
 function buy(id, price, apply) {
   const p = profile();
@@ -47,11 +48,18 @@ export function viewShop() {
     })));
 }
 
+// Tells today's Dress up quest how many things the buddy wears now (announces it if that finished the quest).
+function dressed(b) {
+  const { done } = questUpdate({ type: 'dress', worn: wornList(b).length });
+  for (const q of done) toast(`Quest done: ${questText(q)}! +${q.coins} 🪙`, '🗺️', 3000);
+}
+
 function gearSection(p) {
   const b = ensureBuddy(p);
   const toggle = g => () => {
     toggleWear(b, g);
     save();
+    dressed(b);
     rerender();
   };
   const worn = wornList(b);
@@ -68,7 +76,7 @@ function gearSection(p) {
       h('h4', { class: 'gear-slot-title' }, title),
       h('div', { class: 'shop-grid' }, gearInSlot(slot).map(([g, name, price]) => {
         const owned = p.owned.includes(gearId(g));
-        return item(g, `${name} · ${owned ? 'Owned' : `${price} 🪙`}`, isWorn(b, g), owned, owned ? toggle(g) : () => buy(gearId(g), price, x => wearItem(ensureBuddy(x), g)));
+        return item(g, `${name} · ${owned ? 'Owned' : `${price} 🪙`}`, isWorn(b, g), owned, owned ? toggle(g) : () => buy(gearId(g), price, x => (wearItem(ensureBuddy(x), g), dressed(ensureBuddy(x)))));
       })),
     ]),
   ];
@@ -88,7 +96,7 @@ function outfitCard(p, b, i, worn) {
   }
   const on = sameOutfit(o, b.wear);
   return h('div', { class: 'outfit-wrap' },
-    h('button', { class: `shop-item owned ${on ? 'active' : ''}`, onclick: () => (wearOutfit(b, i, p.owned), done()) },
+    h('button', { class: `shop-item owned ${on ? 'active' : ''}`, onclick: () => (wearOutfit(b, i, p.owned), save(), dressed(b), done()) },
       h('span', { class: 'shop-icon outfit-icons' }, SLOTS.map(([s]) => o[s]).filter(Boolean).join('')), h('small', {}, on ? 'Wearing ✓' : `Outfit ${i + 1}`)),
     h('button', { class: 'outfit-forget', 'aria-label': `Forget outfit ${i + 1}`, title: 'Forget this outfit', onclick: () => (forgetOutfit(b, i), done()) }, '✕'));
 }

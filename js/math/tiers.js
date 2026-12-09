@@ -153,9 +153,9 @@ export const TIERS = {
 
   // ---- Multiplication ----
   'mul-facts': [
-    T('2s, 5s and 10s', rng => genMulFacts(rng, [2, 5, 10], span(2, 10))),
-    T('Up to 10 × 10', rng => genMulFacts(rng, span(2, 10))),
-    T('Tricky ones: 6 to 12', rng => genMulFacts(rng, span(6, 12))),
+    T('2s, 5s and 10s', (rng, ctx) => genMulFacts(rng, [2, 5, 10], span(2, 10), ctx?.weak)),
+    T('Up to 10 × 10', (rng, ctx) => genMulFacts(rng, span(2, 10), span(2, 10), ctx?.weak)),
+    T('Tricky ones: 6 to 12', (rng, ctx) => genMulFacts(rng, span(6, 12), span(6, 12), ctx?.weak)),
   ],
   'mul-2x1': [
     T('No carrying: 32 × 3', rng => makeMul(...until(() => [randInt(rng, 11, 99), randInt(rng, 2, 9)], ([a, m]) => a % 10 !== 0 && mulCarries(a, m) === 0))),
@@ -248,8 +248,9 @@ export const TIERS = {
 
 export const tiersOf = skill => TIERS[skill.id];
 // Steps may mark the number the walk-through should ask for as [[4]]; shown steps never contain the marks.
-export const genAt = (skill, tier, rng = Math.random) => {
-  const p = TIERS[skill.id][tier - 1].gen(rng);
+// ctx carries what a generator may tailor to the player ({ weak: tables to practise more }).
+export const genAt = (skill, tier, rng = Math.random, ctx = {}) => {
+  const p = TIERS[skill.id][tier - 1].gen(rng, ctx);
   if (!p.steps?.some(st => st.includes('[['))) return p;
   return { ...p, walkSteps: p.steps, steps: p.steps.map(st => st.replace(/\[\[(.+?)\]\]/g, '$1')) };
 };

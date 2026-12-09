@@ -2,7 +2,7 @@
 import { h, modal, toast, advanceDelay } from '../ui.js';
 import { screen, stars, sessionFrame, resultsView, cheer, praise, tierList, TIER_NAMES, starText } from '../views/common.js';
 import { profile, save } from '../store.js';
-import { SKILLS, UNITS, skillById, isReached, suggestedSkill, gapSkills, diagnose, checkAnswer, answerText } from './skills.js';
+import { SKILLS, UNITS, skillById, isReached, suggestedSkill, gapSkills, diagnose, checkAnswer, answerText, weakTables } from './skills.js';
 import { GRADES, gradeName, playerGrade, belowGrade } from './grades.js';
 import { emptyRec, record, recentAccuracy, currentTier, passed, needToPass } from '../shared/mastery.js';
 import { buildQuestion, isEmptyAnswer } from './question.js';
@@ -200,7 +200,7 @@ export function viewPlay({ mode, skill: skillId, tier: tierParam }) {
 
   // Each problem comes from a star tier: the session's tier, or (Mix, Gym, Coach) the tier the player is working on.
   const makeItem = (s, guided = false, t = tier ?? currentTier(rec(s.id).stars), retry = false) =>
-    ({ skill: s, tier: t, problem: genAt(s, t), guided, retry });
+    ({ skill: s, tier: t, problem: genAt(s, t, Math.random, { weak: weakTables(profile().math.skills) }), guided, retry });
 
   function next() {
     onKey = null;

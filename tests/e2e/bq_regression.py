@@ -119,23 +119,30 @@ class Flow:
         if not cond:
             raise Fail(msg)
 
-    def overflow(self, label):
-        # Measure the settled layout: let finite CSS animations (e.g. the 0.25s card slide-in) finish first.
+    def settle(self):
+        """Let finite CSS animations (card slide-in, words popping in) finish, so shots and measurements see the finished screen.
+        The buddy's hop and speech bubble loop as overlays, so they are skipped."""
         try:
-            # The buddy's hop and speech bubble are overlays (their overflow is sampled separately), so skip them.
             self.page.wait_for_function("() => !document.getAnimations().some(a => a.playState === 'running' && a.effect && "
                                         "Number.isFinite(a.effect.getComputedTiming().endTime) && !a.effect.target?.closest?.('.pal, .buddy-body'))", timeout=1500)
         except Exception:
             pass
+
+    def overflow(self, label):
+        self.settle()
         sw = self.page.evaluate('document.documentElement.scrollWidth')
         self.check(sw <= self.width, f'[{label}] horizontal overflow: scrollWidth {sw} > viewport {self.width}')
 
-    def shot(self, label, full=True, overflow=True):
+    # settle=False for shots of something timed (a countdown, a running sprint) that must not wait.
+    # Confetti is hidden: it is drawn on a fixed canvas and would land mid-page in a full-page shot.
+    def shot(self, label, full=True, overflow=True, settle=True):
         self.n += 1
         safe = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
         p = self.shots / f'{self.name}-{self.n:02d}-{safe}.png'
+        if settle:
+            self.settle()
         self.page.wait_for_timeout(120)
-        self.page.screenshot(path=str(p), full_page=full)
+        self.page.screenshot(path=str(p), full_page=full, style='#confetti { visibility: hidden !important; }')
         if overflow:
             self.overflow(label)
         return p
@@ -620,9 +627,9 @@ def t_speed(f):
     start.click()
     f.check(f.hash() == '#/math/speed/add/60/3', f'speed route {f.hash()}')
     f.page.wait_for_selector('.countdown')
-    f.shot('countdown', full=False)
+    f.shot('countdown', full=False, settle=False)
     f.page.wait_for_selector('.speed-card', timeout=6000)
-    f.shot('speed-q')
+    f.shot('speed-q', settle=False)
     sel = '.speed-card'
     for k in range(3):
         f.mark(sel)
@@ -636,7 +643,7 @@ def t_speed(f):
     card = f.page.locator(sel).last
     card.locator('.fb.bad').wait_for(timeout=3000)
     t0 = f.page.locator('.sp-time').inner_text()
-    f.shot('speed-wrong', full=False)
+    f.shot('speed-wrong', full=False, settle=False)
     ft = card.locator('.fb.bad').inner_text()
     f.check(f'The answer is {o["answerText"]}' in ft and 'clock is paused' in ft, f'speed miss feedback: {ft!r}')
     f.page.clock.fast_forward(4000)
@@ -1724,7 +1731,6 @@ def t_word_sounds(f):
           return [...document.querySelectorAll('.lesson-body .tiles, .lesson-body .hear-word, .lesson-body li')]
             .filter(e => { const r = e.getBoundingClientRect(); return r.left < card.left - 1 || r.right > card.right + 1; }).map(e => e.textContent.slice(0, 30)); }''')
         f.check(not out, f'{unit}: card 1 has words sticking out of the card: {out}')
-        f.page.evaluate('document.getAnimations().forEach(a => a.finish())')  # shoot the settled card, not words mid-pop
         f.shot(f'card1-{unit}')
     for unit in PATTERNS:
         f.goto(f'/english/quiz/{unit}/1', wait='.stage .q-card')
@@ -1940,6 +1946,23 @@ def t_quests_stickers(f):
     f.goto('/')
     f.page.locator('.mini-card', has_text='Stickers').click()
     f.page.wait_for_selector('.sticker-page')
+    # Dress up quest: links to the shop, and wearing 2 things at once finishes it
+    set_profile_fields(f, owned=cur_profile(f)['owned'] + ['gear:🧢', 'gear:🕶️', 'gear:🎈'], quests={'day': today, 'starsAt': 0, 'bonus': False, 'fresh': [], 'list': [
+        {'id': 'dress', 'goal': 2, 'progress': 0, 'done': False},
+        {'id': 'right', 'goal': 5, 'progress': 0, 'done': False},
+        {'id': 'chest', 'goal': 1, 'progress': 0, 'done': False}]})
+    f.goto('/')
+    if f.page.locator('.modal-back').count():
+        f.page.keyboard.press('Escape')
+    f.page.locator('.quests a', has_text='Dress up your buddy').click()
+    f.check(f.hash() == '#/shop', f'Dress up quest does not open the shop: {f.hash()}')
+    shop_item(f, '🧢').click()
+    f.page.wait_for_timeout(200)
+    f.check(f.page.locator('.toast', has_text='Quest done').count() == 0, 'one item should not finish a 2-item Dress up quest')
+    shop_item(f, '🕶️').click()
+    f.page.locator('.toast', has_text='Quest done: Dress up your buddy').wait_for()
+    f.shot('dress-quest-done')
+    f.check(cur_profile(f)['quests']['list'][0]['done'], 'Dress up quest not stored as done')
 
 
 def t_lesson_subjects(f):

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SKILLS, UNITS, skillById, checkAnswer, diagnose, guidedPlan, countCarries, countBorrows, borrowsAcrossZero, makeAdd, makeSub, makeMul, addSolution, subSolution, dls, TABLES } from '../js/math/skills.js';
+import { SKILLS, UNITS, skillById, checkAnswer, diagnose, guidedPlan, countCarries, countBorrows, borrowsAcrossZero, makeAdd, makeSub, makeMul, addSolution, subSolution, dls, TABLES, weakTables, genMulFacts } from '../js/math/skills.js';
 import { seeded } from '../js/shared/util.js';
 import { TIERS, genAt } from '../js/math/tiers.js';
 import { currentTier, passed, needToPass } from '../js/shared/mastery.js';
@@ -398,4 +398,20 @@ test('lesson and Learn it pictures render as SVG', async () => {
   for (const [k, v] of Object.entries(P)) assert.match(v, /<svg[^]*<\/svg>/, k);
   const G = await import('../js/math/geoviz.js');
   for (const k of ['box', 'cube', 'triangular prism', 'square pyramid', 'triangular pyramid', 'cylinder', 'cone']) assert.match(G.solid(k, { h: '5 cm', r: '2 cm' }), /<svg/, k);
+});
+
+test('Times tables leans on the tables a player has not mastered', () => {
+  const r = (stars, recent) => ({ attempts: recent.length, correct: 0, recent, stars, last: 0, errors: {} });
+  assert.deepEqual(weakTables({}), [], 'no practice yet, no focus');
+  const recs = { 'mul-7s': r(0, [0, 1, 0]), 'mul-8s': r(1, [1, 1, 0]), 'mul-2s': r(3, [1, 1, 1, 1]), 'mul-6s': r(3, [0, 0, 1, 0]), 'mul-9s': r(2, [1, 1]) };
+  assert.deepEqual(weakTables(recs), [7, 8, 9], 'fewest stars first, at most 3');
+  assert.ok(!weakTables(recs).includes(2), 'a mastered table is left out');
+  assert.deepEqual(weakTables({ 'mul-6s': recs['mul-6s'] }), [6], '3 stars but missing lately still counts');
+  const rng = seeded(5);
+  const ps = Array.from({ length: 400 }, () => genMulFacts(rng, [2, 3, 4, 5, 6, 7, 8, 9, 10], [2, 3, 4, 5, 6, 7, 8, 9, 10], [7]));
+  const sevens = ps.filter(p => /\b7 ×|× 7 /.test(p.prompt)).length / ps.length;
+  assert.ok(sevens > 0.45, `about half the facts use the weak table (got ${sevens})`);
+  assert.ok(ps.every(p => p.answer >= 4), 'still valid facts');
+  const tricky = Array.from({ length: 50 }, () => genMulFacts(rng, [6, 7, 8, 9, 10, 11, 12], [6, 7, 8, 9, 10, 11, 12], [2]));
+  assert.ok(tricky.every(p => !/\b2 ×|× 2 /.test(p.prompt)), 'a weak table outside the tier is not forced in');
 });

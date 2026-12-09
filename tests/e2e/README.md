@@ -48,7 +48,7 @@ Exit code 1 if any test fails. Old code for comparison: `git -C <repo> archive <
 | persistence_routes | no-player redirect, coins / attempts survive reload, unknown and invalid routes fall back |
 | buddy_gear_chest | buddy on home (stage, bar, name, mood), rename, session buddy bubbles, grow to Baby modal, gear shop (buy / wear two items together / tap to take off / save and wear an outfit / No gear), Space theme bubbles + chest |
 | new_math | Big Numbers, Algebra and percents of big numbers: every skill at ★/★★/★★★, a miss per skill waits for Got it, `5M`-style answers |
-| quests_stickers | 3 daily quests on home, finishing all of them in one session, quest and sticker rows on results, sticker book (72 slots), Stickers card |
+| quests_stickers | 3 daily quests on home, finishing all of them in one session, quest and sticker rows on results, sticker book (72 slots), Stickers card, Dress up quest (link to the shop, done after wearing 2 things) |
 | lesson_subjects | Science Lab and Code Club: home cards, subject home, lesson cards, a Warm-up quiz to a star, indented code blocks in Python quizzes |
 | walk_through | two misses on Percent of a number, then the walk-through: answer box hidden until the steps are done, each typed step revealed after 2 wrong tries, "Now you try", right answer |
 | smoke | every main screen (home, math map and sessions, speed, lessons and quizzes, spelling, shop, trophies, stickers, grown-ups) loads with no errors or sideways scroll; `--smoke` runs only this |

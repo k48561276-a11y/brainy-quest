@@ -719,6 +719,8 @@ body:has(.speed-hud) #toasts { top: calc(9.5rem + env(safe-area-inset-top)); } /
 .quest.done .quest-body b { text-decoration: line-through; text-decoration-thickness: 2px; }
 .quest-emoji { font-size: 1.4rem; text-align: center; }
 .quest-body { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.quest-link { color: inherit; text-decoration: none; }
+.quest-link b::after { content: " ›"; color: var(--brand); }
 .quest-reward { font-size: 0.8rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
 .qbar { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--line) 70%, transparent); overflow: hidden; }
 .qbar-fill { height: 100%; border-radius: 99px; background: var(--brand); }

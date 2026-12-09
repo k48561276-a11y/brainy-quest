@@ -4,8 +4,9 @@ import { seeded, shuffle } from './util.js';
 import { totalStars } from './buddy.js';
 
 export const ALL_DONE_BONUS = 50; // coins (plus a sticker) for finishing all three
-// [id, emoji, text(goal), goals to pick from, coins, subject]
-const Q = (id, emoji, text, goals, coins, subject = null) => ({ id, emoji, text, goals, coins, subject });
+// [id, emoji, text(goal), goals to pick from, coins, subject, extra ({ href } links the quest to where it is done)]
+const Q = (id, emoji, text, goals, coins, subject = null, extra = {}) => ({ id, emoji, text, goals, coins, subject, ...extra });
+export const DRESS_MIN_GEAR = 3; // the Dress up quest needs this many wearables owned
 export const QUESTS = [
   Q('right', '🎯', n => `Get ${n} answers right`, [15, 20, 25], 20),
   Q('math', '🧮', n => `Get ${n} math answers right`, [8, 10, 12], 20, 'math'),
@@ -18,6 +19,7 @@ export const QUESTS = [
   Q('combo', '🔥', n => `Get ${n} right in a row`, [5, 8, 10], 20),
   Q('stars', '⭐', n => (n === 1 ? 'Earn a star' : `Earn ${n} stars`), [1, 2], 30),
   Q('chest', '🎁', () => 'Open a mystery chest', [1], 15),
+  Q('dress', '👕', n => `Dress up your buddy: wear ${n} things at once`, [2, 3], 15, null, { href: '#/shop' }),
 ];
 export const questById = id => QUESTS.find(q => q.id === id);
 export const questText = q => questById(q.id).text(q.goal);
@@ -26,12 +28,14 @@ const hash = s => [...s].reduce((h, c) => (Math.imul(h, 31) + c.codePointAt(0)) 
 
 // The same three quests all day for a player; at most one subject quest so any game can be played.
 // grade (1-8, 0 = not set) sizes the goals: younger players get the smallest goal, older ones the biggest.
-export function pickQuests(day, playerId, grade = 0) {
+// gear (wearables owned) decides if Dress up can be picked: it needs something to wear.
+export function pickQuests(day, playerId, grade = 0, { gear = 0 } = {}) {
   const rng = seeded(hash(`${day}:${playerId}`) || 1);
   const out = [];
   for (const q of shuffle(QUESTS, rng)) {
     if (out.length === 3) break;
     if (q.subject && out.some(o => questById(o.id).subject)) continue;
+    if (q.id === 'dress' && gear < DRESS_MIN_GEAR) continue;
     const r = Math.floor(rng() * q.goals.length);
     const last = q.goals.length - 1;
     const i = !grade ? r : grade <= 2 ? 0 : grade <= 5 ? Math.min(1, last) : last;
@@ -42,13 +46,13 @@ export function pickQuests(day, playerId, grade = 0) {
 
 // Today's quests, made fresh when the day changes.
 export function ensureQuests(p, day) {
-  if (p.quests?.day !== day) p.quests = { day, starsAt: totalStars(p), list: pickQuests(day, p.id || 'player', Number(p.settings?.grade) || 0), bonus: false, fresh: [] };
+  if (p.quests?.day !== day) p.quests = { day, starsAt: totalStars(p), list: pickQuests(day, p.id || 'player', Number(p.settings?.grade) || 0, { gear: (p.owned || []).filter(x => x.startsWith('gear:')).length }), bonus: false, fresh: [] };
   p.quests.fresh ||= [];
   return p.quests;
 }
 
 // Apply one event and return quests that just got done (with their coins).
-// event: { type: 'session', subject, correct } | { type: 'combo', combo } | { type: 'chest' } | { type: 'stars' }
+// event: { type: 'session', subject, correct } | { type: 'combo', combo } | { type: 'chest' } | { type: 'stars' } | { type: 'dress', worn }
 export function questEvent(p, day, event) {
   const qs = ensureQuests(p, day);
   const done = [];
@@ -61,6 +65,7 @@ export function questEvent(p, day, event) {
     }
     if (event.type === 'combo' && q.id === 'combo') q.progress = Math.max(q.progress, event.combo);
     if (event.type === 'chest' && q.id === 'chest') q.progress += 1;
+    if (event.type === 'dress' && q.id === 'dress') q.progress = Math.max(q.progress, event.worn);
     if (q.id === 'stars') q.progress = Math.max(q.progress, totalStars(p) - qs.starsAt);
     if (q.progress >= q.goal) {
       q.progress = q.goal;

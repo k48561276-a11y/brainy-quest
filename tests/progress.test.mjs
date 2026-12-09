@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PAGES, ALL_STICKERS, ensureStickers, giveStickers, stickersForStars, completePages } from '../js/shared/stickers.js';
-import { QUESTS, pickQuests, ensureQuests, questEvent, questText } from '../js/shared/quests.js';
+import { QUESTS, pickQuests, ensureQuests, questEvent, questText, DRESS_MIN_GEAR } from '../js/shared/quests.js';
 import { seeded } from '../js/shared/util.js';
 
 const player = () => ({ id: 'p1', math: { skills: {} }, english: { units: {} }, spelling: { stars: {} } });
@@ -109,4 +109,19 @@ test('a Scratch quest is filled by Scratch Studio answers only', () => {
   assert.equal(questEvent(p, 'D', { type: 'session', subject: 'coding', correct: 6 }).done.length, 0, 'coding answers do not count');
   assert.equal(questEvent(p, 'D', { type: 'session', subject: 'scratch', correct: 5 }).done[0].id, 'scratch');
   assert.ok(Array.from({ length: 60 }, (_, d) => pickQuests(`2026-12-${d}`, 'p1')).flat().some(q => q.id === 'scratch'), 'the Scratch quest comes up');
+});
+
+test('Dress up quest: only for players with things to wear, counts items worn at once', () => {
+  const days = Array.from({ length: 60 }, (_, d) => `2026-0${1 + Math.floor(d / 28)}-${String(1 + (d % 28)).padStart(2, '0')}`);
+  assert.ok(days.every(d => !pickQuests(d, 'p1', 3).some(q => q.id === 'dress')), 'never picked with no gear');
+  const day = days.find(d => pickQuests(d, 'p1', 3, { gear: DRESS_MIN_GEAR }).some(q => q.id === 'dress'));
+  assert.ok(day, 'picked on some days once the player owns gear');
+  const p = { id: 'p1', settings: { grade: 3 }, owned: ['gear:🧢', 'gear:🕶️', 'gear:🎈'], buddy: {}, progress: {} };
+  const q = ensureQuests(p, day).list.find(x => x.id === 'dress');
+  assert.ok(q && /wear \d things at once/.test(questText(q)));
+  assert.equal(questEvent(p, day, { type: 'dress', worn: 1 }).done.length, 0);
+  questEvent(p, day, { type: 'dress', worn: 0 });
+  assert.equal(q.progress, 1, 'taking things off does not lose progress');
+  const r = questEvent(p, day, { type: 'dress', worn: q.goal });
+  assert.equal(r.done[0]?.id, 'dress');
 });
