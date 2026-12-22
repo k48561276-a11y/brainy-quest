@@ -411,6 +411,8 @@ section + section, .card + .card { margin-top: 1rem; }
 .guide-face { font-size: 2.3rem; line-height: 1; flex: none; animation: guide-wave 1.4s ease-in-out 0.2s 2 both; transform-origin: 50% 90%; }
 .guide-bubble { position: relative; flex: 1; background: var(--warn-bg); border-radius: 16px 16px 16px 4px; padding: 0.55rem 0.85rem; font-size: 1rem; animation: popin 0.35s ease-out 0.15s both; }
 .guide-bubble::before { content: ""; position: absolute; left: -7px; bottom: 6px; border: 7px solid transparent; border-right-color: var(--warn-bg); border-left: 0; }
+.guide.trick .guide-bubble { background: var(--good-bg); }
+.guide.trick .guide-bubble::before { border-right-color: var(--good-bg); }
 .guide.hello .guide-bubble { background: color-mix(in srgb, var(--brand) 14%, var(--card)); }
 .guide.hello .guide-bubble::before { border-right-color: color-mix(in srgb, var(--brand) 14%, var(--card)); }
 .guide-name { color: var(--ink); }
@@ -430,7 +432,24 @@ section + section, .card + .card { margin-top: 1rem; }
 .round-line.play .rl-head { transform-box: fill-box; transform-origin: center; animation: popin 0.3s ease-out 1.15s both; }
 @keyframes rl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 /* Words you can tap to hear (js/shared/teach.js hearable). */
-.lesson-body .hear-word { cursor: pointer; border-radius: 6px; text-decoration: underline dotted color-mix(in srgb, var(--brand) 60%, transparent); text-underline-offset: 3px; }
+.lesson-body .wc-row { display: inline-block; white-space: nowrap; margin: 0.15em 0.6em 0.15em 0; color: var(--muted); font-weight: 600; }
+/* Animated words on lesson cards: magic e (ME) and word + ending (WC) in js/english/content.js */
+.me, .wc { display: inline-block; padding: 0.05em 0.4em; margin: 0.1em 0.05em; border-radius: 9px; background: var(--bg2); color: var(--ink); font-weight: 800; letter-spacing: 0.03em; cursor: pointer; white-space: nowrap; }
+.me-v { color: var(--brand); }
+.me-e { display: inline-block; color: var(--muted); }
+.me.play .me-e { animation: me-drop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s both; }
+.me.play .me-v { display: inline-block; animation: me-glow 0.5s ease-out 0.75s both; }
+@keyframes me-drop { from { transform: translateY(-1.2em) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes me-glow { 0% { color: var(--ink); transform: none; } 50% { transform: scale(1.35); } 100% { color: var(--brand); transform: none; } }
+.wc-drop { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; vertical-align: bottom; color: var(--bad, #d64545); text-decoration: line-through; }
+.wc-add { display: inline-block; color: var(--good); }
+.wc-suf { display: inline-block; color: var(--brand); }
+.wc.play .wc-drop { animation: wc-drop 0.9s ease-in 0.2s both; }
+.wc.play .wc-add { animation: popin 0.35s ease-out 1.1s both; }
+.wc.play .wc-suf { animation: wc-slide 0.4s ease-out 1.45s both; }
+@keyframes wc-drop { 0%, 45% { max-width: 1em; opacity: 1; } 100% { max-width: 0; opacity: 0; } }
+@keyframes wc-slide { from { transform: translateX(0.8em); opacity: 0; } to { transform: none; opacity: 1; } }
+.hear-word { cursor: pointer; border-radius: 6px; text-decoration: underline dotted color-mix(in srgb, var(--brand) 60%, transparent); text-underline-offset: 3px; }
 .lesson-body .hear-word:hover, .lesson-body .hear-word:focus-visible { background: color-mix(in srgb, var(--brand) 18%, transparent); outline: none; }
 .lesson-body .tiles[role="button"] { cursor: pointer; }
 .lesson-body .tiles[role="button"]:hover, .lesson-body .tiles[role="button"]:focus-visible { box-shadow: 0 0 0 2px var(--brand); outline: none; }

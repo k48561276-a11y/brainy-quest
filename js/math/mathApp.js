@@ -14,7 +14,7 @@ import { sfx } from '../shared/sound.js';
 import { render as rerender } from '../router.js';
 import { pick, seeded } from '../shared/util.js';
 import { workedExamples, givenText } from './examples.js';
-import { learnFor } from './learn.js';
+import { learnFor, TRICKS } from './learn.js';
 import { learnPic } from './learnviz.js';
 import { guideSays, guideHello, replayable } from '../shared/teach.js';
 import { speak, speechSupported, stopSpeaking } from '../shared/speech.js';
@@ -117,11 +117,11 @@ export function viewLearn({ skill: skillId }) {
   const r = rec(s.id);
   r.learnSeen = true;
   save();
-  const L = learnFor(s);
+  const L = learnFor(s), trick = TRICKS[s.id] || '';
   const exs = workedExamples(s, 1, { kind: 'none' }, seeded((Date.now() >>> 0) || 1));
   const cards = [
     { title: `${s.emoji} The big idea`, body: [guideHello('math', s.title), h('p', {}, L.idea), learnPic(s.id) ? h('div', { class: 'viz-wrap learn-pic', html: learnPic(s.id) }) : null, L.tip ? guideSays('math', L.tip) : null], say: `${L.idea} ${L.tip}` },
-    ...(L.steps.length ? [{ title: '🪜 How to do it', body: [h('ol', {}, L.steps.map(st => h('li', {}, st)))], say: L.steps.join(' ') }] : []),
+    ...(L.steps.length ? [{ title: '🪜 How to do it', body: [h('ol', {}, L.steps.map(st => h('li', {}, st))), trick ? guideSays('math', ['🪄 ', /trick:/i.test(trick) ? null : h('b', {}, 'Trick: '), trick], 'trick') : null], say: `${L.steps.join(' ')} ${trick}` }] : []),
     { title: '👀 Watch me do it', body: [h('div', { class: 'worked' }, exs.map(workedExampleEl))], say: '' },
   ];
   let i = 0;

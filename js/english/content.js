@@ -26,6 +26,22 @@ const L = (title, body) => ({ title, body });
 // A word whose letter team lights up on the lesson card (animateTeams in js/shared/teach.js): TW('bread', 'ea', 'eh').
 // Tapping it says the word, then the team's sound: "bread. E A says eh."
 const TW = (word, team, sound) => `<b class="team-word" data-team="${team}" data-sound="${sound}">${word}</b>`;
+// Magic e, animated: the e drops in and the vowel before the last consonant lights up. ME('kite').
+const ME = word => {
+  const v = word.length - 3;
+  return `<span class="me anim" data-word="${word}">${word.slice(0, v)}<b class="me-v">${word[v]}</b>${word.slice(v + 1, -1)}<span class="me-e">e</span></span>`;
+};
+// A word plus an ending, animated: a dropped letter fades away, an added letter pops in, then the ending slides on.
+// Shown as "make + ing → making". WC('make', 'ing', 'making'), WC('hop', 'ing', 'hopping'), WC('baby', 'es', 'babies').
+export const WC = (base, suf, word) => {
+  let i = 0;
+  while (i < base.length && base[i] === word[i]) i++;
+  while (i > 0 && !word.slice(i).endsWith(suf)) i--; // hope + ed = hoped: the e of hope is dropped, not shared
+  const drop = base.slice(i), rest = word.slice(i);
+  if (!rest.endsWith(suf)) throw new Error(`WC: ${word} does not end in ${suf}`);
+  const add = rest.slice(0, rest.length - suf.length);
+  return `<span class="wc-row">${base} + ${suf} → <span class="wc anim" data-word="${word}">${base.slice(0, i)}${drop ? `<s class="wc-drop">${drop}</s>` : ''}${add ? `<b class="wc-add">${add}</b>` : ''}<span class="wc-suf">${suf}</span></span></span>`;
+};
 
 export const ENGLISH_UNITS = [
   // ---------------- English Basics (for beginners) ----------------
@@ -59,7 +75,7 @@ export const ENGLISH_UNITS = [
   ]),
   U('naming-doing', 'basics', 'Naming & Doing Words', '🐶', [
     L('Naming words', `<p><b>Naming words</b> (nouns) name a person, an animal, a place or a thing.</p><p><i>mom, dog, park, ball</i></p>`),
-    L('Doing words', `<p><b>Doing words</b> (verbs) tell what someone does.</p><p><i>run, jump, eat, sing</i></p><p><i>The <b>dog</b> (naming) <b>runs</b> (doing).</i></p>`),
+    L('Doing words', `<p><b>Doing words</b> (verbs) tell what someone does.</p><p><i>run, jump, eat, sing</i></p><p><i>The <b>dog</b> (naming) <b>runs</b> (doing).</i></p><p class="tip">Trick: if you can say "I can ___" with it, it is a doing word: I can jump.</p>`),
   ], [
     { t: 'mc', q: 'Which is a naming word?', c: ['jump', 'ball', 'run', 'sing'], a: 'ball', e: 'A naming word names a person, place or thing. A ball is a thing you can touch.' },
     { t: 'mc', q: 'Which is a doing word?', c: ['tree', 'girl', 'swim', 'cup'], a: 'swim', e: 'Swim is something you do.' },
@@ -73,7 +89,7 @@ export const ENGLISH_UNITS = [
   ]),
   U('one-many', 'basics', 'One or More?', '🍎', [
     L('Adding -s', `<p>When there is <b>more than one</b>, we usually add <b>-s</b>.</p><p><i>one cat → two cats</i><br><i>one book → three books</i></p>`),
-    L('Adding -es', `<p>Words that end in <b>s, x, ch</b> or <b>sh</b> add <b>-es</b>.</p><p><i>one bus → two buses</i><br><i>one box → two boxes</i><br><i>one dish → two dishes</i></p>`),
+    L('Adding -es', `<p>Words that end in <b>s, x, ch</b> or <b>sh</b> add <b>-es</b>.</p><p><i>one bus → two buses</i><br><i>one box → two boxes</i><br><i>one dish → two dishes</i></p><p class="tip">Trick: say the plural. If you hear an extra "iz", add -es: box, boxes.</p>`),
   ], [
     { t: 'mc', q: 'One dog, two ___', c: ['dog', 'dogs', 'doges', 'dogz'], a: 'dogs', e: 'Add -s for more than one.' },
     { t: 'mc', q: 'One box, two ___', c: ['boxs', 'boxes', 'box', 'boxies'], a: 'boxes', e: 'Box ends in x, so add -es.' },
@@ -101,7 +117,7 @@ export const ENGLISH_UNITS = [
   ]),
   U('opposites', 'basics', 'Opposites', '↔️', [
     L('What are opposites?', `<p><b>Opposites</b> are words that mean very different things.</p><ul><li>big ↔ small</li><li>hot ↔ cold</li><li>up ↔ down</li><li>happy ↔ sad</li></ul>`),
-    L('Using opposites', `<p>Opposites help us compare.</p><p><i>The elephant is <b>big</b>. The mouse is <b>small</b>.</i></p>`),
+    L('Using opposites', `<p>Opposites help us compare.</p><p><i>The elephant is <b>big</b>. The mouse is <b>small</b>.</i></p><p class="tip">Trick: think of a seesaw. Opposites sit at each end: up and down, big and small.</p>`),
   ], [
     { t: 'mc', q: 'What is the opposite of "hot"?', c: ['warm', 'cold', 'sunny', 'red'], a: 'cold', e: 'Hot and cold are opposites.' },
     { t: 'mc', q: 'What is the opposite of "up"?', c: ['down', 'top', 'over', 'high'], a: 'down', e: 'Up and down are opposites.' },
@@ -132,7 +148,7 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Fill in the word.', s: 'A vowel that says its own name is a ___ vowel.', a: ['long'], e: 'A long vowel says its name, like the a in cake.' },
   ]),
   U('ph-magic-e', 'phonics', 'Magic E', '🪄', [
-    L('Silent e makes it long', `<p>When a word ends in <b>vowel + consonant + e</b>, the e is silent and makes the first vowel <b>long</b>.</p><ul><li>cap → <i>cape</i></li><li>kit → <i>kite</i></li><li>hop → <i>hope</i></li><li>cub → <i>cube</i></li><li>pet → <i>Pete</i></li></ul><p class="tip">The e jumps over one letter to help the vowel say its name.</p>`),
+    L('Silent e makes it long', `<p>When a word ends in <b>vowel + consonant + e</b>, the e is silent and makes the first vowel <b>long</b>.</p><ul><li>cap → ${ME('cape')}</li><li>kit → ${ME('kite')}</li><li>hop → ${ME('hope')}</li><li>cub → ${ME('cube')}</li><li>pet → ${ME('Pete')}</li></ul><p class="tip">The e jumps over one letter to help the vowel say its name.</p>`),
     L('Reading magic e words', `<p>Look for the patterns <b>a_e, i_e, o_e, u_e, e_e</b>: <i>make, ride, bone, mule, these</i>.</p><p class="tip">A few common words break the rule: <i>have, give, come, love</i>. Their vowel is not long.</p>`),
   ], [
     { t: 'mc', q: 'Add a magic e to "cap". What word do you get?', c: ['cape', 'capp', 'caep', 'cope'], a: 'cape', e: 'Cap + e = cape: the e makes the a say its name.' },
@@ -309,6 +325,86 @@ export const ENGLISH_UNITS = [
   ]),
 
   // ---------------- Spelling Patterns (letter teams that spell one sound; TW tiles light up the team) ----------------
+  U('pt-ai-ay', 'patterns', 'Middle or End? ai, ay, oi, oy', '🛤️', [
+    L('ai in the middle, ay at the end', `<p>Long a is spelled <b>ai</b> in the middle of a word and <b>ay</b> at the end.</p><ul><li>Middle: ${TW('rain', 'ai', 'ay')} ${TW('train', 'ai', 'ay')} ${TW('paint', 'ai', 'ay')}</li><li>End: ${TW('day', 'ay', 'ay')} ${TW('play', 'ay', 'ay')} ${TW('stay', 'ay', 'ay')}</li></ul><p class="tip">English words do not end in i, so y takes its place at the end.</p>`),
+    L('oi and oy, ou and ow', `<ul><li><b>oi</b> in the middle: ${TW('coin', 'oi', 'oy')} ${TW('soil', 'oi', 'oy')}. <b>oy</b> at the end: ${TW('boy', 'oy', 'oy')} ${TW('toy', 'oy', 'oy')}</li><li><b>ou</b> in the middle: ${TW('cloud', 'ou', 'ow')} ${TW('mouth', 'ou', 'ow')}. <b>ow</b> at the end: ${TW('cow', 'ow', 'ow')} ${TW('now', 'ow', 'ow')}</li></ul><p class="tip">Usually: i and u like the middle, y and w go at the end.</p>`),
+  ], [
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['rain', 'rayn', 'rane', 'raen'], a: 'rain', e: 'Long a in the middle of a word is often ai: rain.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['play', 'plai', 'plae', 'pley'], a: 'play', e: 'Long a at the end of a word is ay: play.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['coin', 'coyn', 'coine', 'koin'], a: 'coin', e: 'The oy sound in the middle is spelled oi: coin.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['toy', 'toi', 'toye', 'tooy'], a: 'toy', e: 'The oy sound at the end is spelled oy: toy.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['cloud', 'clowd', 'clode', 'claud'], a: 'cloud', e: 'The ow sound in the middle is usually ou: cloud.' },
+    { t: 'mc', q: 'Why does "stay" end in ay, not ai?', c: ['Long a at the end is spelled ay', 'Words that start with st always use ay', 'The y makes the word a little longer', 'Ai can only be used after the letter r'], a: 'Long a at the end is spelled ay', e: 'English words do not end in i, so long a at the end is ay.' },
+    { t: 'tap', q: 'Tap the word where long a comes at the end.', s: 'We play in the rain.', a: ['play'], e: 'Play ends with ay. Rain has ai in the middle.' },
+    { t: 'tap', q: 'Tap the word where the oy sound comes at the end.', s: 'The boy dug in the soil.', a: ['boy'], e: 'Boy ends with oy. Soil has oi in the middle.' },
+    { t: 'fill', q: 'Fill in ai or ay.', s: 'The tr___n is late today.', a: ['ai'], e: 'Long a in the middle: train.' },
+    { t: 'fill', q: 'Fill in ai or ay.', s: 'Can you st___ for dinner?', a: ['ay'], e: 'Long a at the end: stay.' },
+    { t: 'fill', q: 'Fill in oi or oy.', s: 'I found a c___n under the bed.', a: ['oi'], e: 'The oy sound in the middle: coin.' },
+  ]),
+  U('pt-c-k', 'patterns', 'C or K?', '🐱', [
+    L('k before e, i and y', `<p>The k sound at the start can be <b>c</b> or <b>k</b>.</p><ul><li>Before <b>a, o, u</b>, use c: ${TW('cat', 'c', 'k')} ${TW('cot', 'c', 'k')} ${TW('cup', 'c', 'k')}</li><li>Before <b>e, i, y</b>, use k: ${TW('kettle', 'k', 'k')} ${TW('kid', 'k', 'k')} ${TW('sky', 'k', 'k')}</li></ul><p class="tip">Why? Before e, i and y, c says "s", like in city. So k does the job.</p>`),
+    L('The k sound at the end', `<ul><li>After a short vowel, <b>ck</b>: ${TW('back', 'ck', 'k')} ${TW('duck', 'ck', 'k')}</li><li>After a long vowel or two vowels, <b>k</b>: ${TW('bake', 'k', 'k')} ${TW('week', 'k', 'k')}</li><li>After a consonant, <b>k</b>: ${TW('milk', 'k', 'k')} ${TW('desk', 'k', 'k')}</li><li>At the end of longer words, <b>c</b>: ${TW('music', 'c', 'k')} ${TW('magic', 'c', 'k')}</li></ul><p class="tip">ck only comes right after a short vowel, never at the start.</p>`),
+  ], [
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['kitten', 'citten', 'ckitten', 'kiten'], a: 'kitten', e: 'Before i, use k: kitten.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['cup', 'kup', 'ckup', 'qup'], a: 'cup', e: 'Before u, use c: cup.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['kettle', 'cettle', 'kettel', 'ckettle'], a: 'kettle', e: 'Before e, use k: kettle.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['duck', 'duk', 'duc', 'dukk'], a: 'duck', e: 'Right after a short vowel, the k sound is ck: duck.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['milk', 'milck', 'milc', 'mylk'], a: 'milk', e: 'After a consonant (l), just k: milk.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['magic', 'magick', 'magik', 'majic'], a: 'magic', e: 'Longer words often end in c: magic, music, picnic.' },
+    { t: 'mc', q: 'Why does "kid" start with k, not c?', c: ['Before i, c would say "s"', 'K is for words about children', 'Kid is short, so it gets a k', 'C never comes before the letter d'], a: 'Before i, c would say "s"', e: 'Ci says "s", as in city, so kid needs a k.' },
+    { t: 'tap', q: 'Tap the word where c says "s".', s: 'We drove to the city in a car.', a: ['city'], e: 'Before i, c says "s": city. In car, c says k.' },
+    { t: 'tap', q: 'Tap the word with the k sound spelled ck.', s: 'The black cat sat on a rug.', a: ['black'], e: 'Black has a short a, so the k sound is ck.' },
+    { t: 'fill', q: 'Fill in c or k.', s: 'The ___ing wore a crown.', a: ['k'], e: 'Before i, use k: king.' },
+    { t: 'fill', q: 'Fill in ck or k.', s: 'I like to ba___e cookies.', a: ['k'], e: 'Bake has a long a, so just k.' },
+  ]),
+  U('pt-silent-e', 'patterns', 'Jobs of Silent E', '🤫', [
+    L('Silent e has many jobs', `<p>Job 1: make the vowel say its name: ${ME('kite')} ${ME('hope')} ${ME('cube')}</p><p>Job 2: English words never end in <b>v</b>, so e comes along: <i>have, give, love, glove</i>.</p><p>Job 3: keep c and g soft: <i>dance, face, large, cage</i>.</p><p class="tip">Silent e makes no sound, but it is always working!</p>`),
+    L('-le, -me and -ne words', `<p>Job 4: every syllable needs a vowel, so -le gets an e: <i>table, little, apple</i>.</p><p>Job 5: e stops a word looking like a plural: <i>house, horse, please</i>.</p><p>Some <b>-me</b> and <b>-ne</b> words skip job 1. Learn them by heart: ${TW('come', 'ome', 'um')} ${TW('some', 'ome', 'um')} ${TW('done', 'one', 'un')} ${TW('none', 'one', 'un')}</p><p class="tip">Come and some rhyme with drum. Done, none and one rhyme with fun.</p>`),
+  ], [
+    { t: 'mc', q: 'Why does "give" end in e?', c: ['English words do not end in v', 'The e makes the i say its own name', 'The e keeps the g sounding soft', 'The e shows there is more than one'], a: 'English words do not end in v', e: 'Words never end in v, so e comes along: give, have, love.' },
+    { t: 'mc', q: 'Why does "dance" end in e?', c: ['It keeps the c soft, saying s', 'It makes the a say its own name', 'English words never end in c', 'It shows there is more than one'], a: 'It keeps the c soft, saying s', e: 'Without the e, danc would end in a k sound. The e keeps c soft.' },
+    { t: 'mc', q: 'In which word does the e make the vowel say its name?', c: ['kite', 'give', 'come', 'little'], a: 'kite', e: 'Kite: the e makes i say its name. Give and come are rule breakers, and little uses e for -le.' },
+    { t: 'mc', q: 'Which word rhymes with "drum"?', c: ['some', 'home', 'dome', 'tome'], a: 'some', e: 'Some sounds like sum. Home, dome and tome have a long o.' },
+    { t: 'mc', q: 'Which word rhymes with "fun"?', c: ['done', 'bone', 'cone', 'tone'], a: 'done', e: 'Done sounds like dun. Bone, cone and tone have a long o.' },
+    { t: 'mc', q: 'Why does "little" end in e?', c: ['Every syllable needs a vowel', 'The e makes the i say its name', 'The e keeps the t sounding soft', 'English words never end in l'], a: 'Every syllable needs a vowel', e: 'Lit-tle: the last syllable needs a vowel, so -le has an e.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['glove', 'gluv', 'glov', 'gloev'], a: 'glove', e: 'Words never end in v, so glove has an e.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['large', 'larg', 'larje', 'lardge'], a: 'large', e: 'The e keeps the g soft: large.' },
+    { t: 'tap', q: 'Tap the word where silent e makes the vowel say its name.', s: 'Come and see my new kite.', a: ['kite'], e: 'Kite: the e makes i say its name. Come is a rule breaker.' },
+    { t: 'tap', q: 'Tap the word that has an e because words never end in v.', s: 'I love my little puppy.', a: ['love'], e: 'Love ends in e because words never end in v.' },
+    { t: 'fill', q: 'Add the missing letter.', s: 'Please hav___ a seat.', a: ['e'], e: 'Have ends in e: words never end in v.' },
+  ]),
+  U('pt-plurals', 'patterns', 'Plurals: -s, -es, -ies, -ves', '🍂', [
+    L('Which ending?', `<ul><li>Most words add <b>-s</b>: ${WC('cat', 's', 'cats')}</li><li>Ends in s, x, z, ch or sh: add <b>-es</b>: ${WC('fox', 'es', 'foxes')} ${WC('bench', 'es', 'benches')}</li><li>Consonant + y: y becomes <b>-ies</b>: ${WC('city', 'es', 'cities')}</li></ul><p class="tip">Say it out loud: if you hear an extra "iz", write -es.</p>`),
+    L('f to v, and odd ones', `<p>Many words ending in <b>f</b> or <b>fe</b> change to <b>-ves</b>: ${WC('leaf', 'es', 'leaves')} ${WC('wolf', 'es', 'wolves')} ${WC('knife', 's', 'knives')}</p><p>Some change inside: <i>mouse, mice</i>; <i>tooth, teeth</i>; <i>child, children</i>.</p><p class="tip">A few never change: one sheep, two sheep. Fish and deer too!</p>`),
+  ], [
+    { t: 'mc', q: 'More than one box?', c: ['boxes', 'boxs', 'boxies', 'boxen'], a: 'boxes', e: 'Box ends in x, so add -es: boxes.' },
+    { t: 'mc', q: 'More than one city?', c: ['cities', 'citys', 'cityes', 'citties'], a: 'cities', e: 'Consonant + y: change y to i and add -es: cities.' },
+    { t: 'mc', q: 'More than one leaf?', c: ['leaves', 'leafs', 'leafes', 'leavs'], a: 'leaves', e: 'Leaf changes f to v: leaves.' },
+    { t: 'mc', q: 'More than one child?', c: ['children', 'childs', 'childes', 'childen'], a: 'children', e: 'Child has a special plural: children.' },
+    { t: 'mc', q: 'More than one mouse?', c: ['mice', 'mouses', 'mices', 'meese'], a: 'mice', e: 'Mouse changes inside: mice.' },
+    { t: 'mc', q: 'More than one sheep?', c: ['sheep', 'sheeps', 'sheepes', 'shep'], a: 'sheep', e: 'Sheep stays the same: one sheep, two sheep.' },
+    { t: 'mc', q: 'More than one wish?', c: ['wishes', 'wishs', 'wishies', 'wishen'], a: 'wishes', e: 'Wish ends in sh, so add -es. You can hear the extra "iz".' },
+    { t: 'tap', q: 'Tap the plural that changed f to v.', s: 'The wolves howled at the moon.', a: ['wolves'], e: 'Wolf becomes wolves.' },
+    { t: 'tap', q: 'Tap the plural that ends in -ies.', s: 'We picked cherries in the sun.', a: ['cherries'], e: 'Cherry: consonant + y, so cherries.' },
+    { t: 'fill', q: 'Write the plural of "knife".', s: 'Put the ___ in the drawer.', a: ['knives'], e: 'Knife changes fe to v: knives.' },
+    { t: 'fill', q: 'Write the plural of "tooth".', s: 'Brush your ___ every night.', a: ['teeth'], e: 'Tooth changes inside: teeth.' },
+  ]),
+  U('pt-ed', 'patterns', 'The Three Sounds of -ed', '🔔', [
+    L('-ed says t, d or id', `<ul><li>"t": ${TW('jumped', 'ed', 't')} ${TW('kicked', 'ed', 't')} ${TW('washed', 'ed', 't')}</li><li>"d": ${TW('played', 'ed', 'd')} ${TW('rained', 'ed', 'd')} ${TW('smiled', 'ed', 'd')}</li><li>"id": ${TW('wanted', 'ed', 'id')} ${TW('needed', 'ed', 'id')} ${TW('landed', 'ed', 'id')}</li></ul><p class="tip">It sounds different, but it is always spelled -ed!</p>`),
+    L('Which sound?', `<p>Listen to the last sound of the base word:</p><ul><li>t or d? -ed adds a syllable, "id": ${TW('wanted', 'ed', 'id')}</li><li>p, k, s, sh, ch or f? "t": ${TW('kissed', 'ed', 't')}</li><li>Anything else? "d": ${TW('played', 'ed', 'd')}</li></ul><p class="tip">Touch your throat. If the last sound buzzes, -ed says d.</p>`),
+  ], [
+    { t: 'mc', q: 'What does -ed say in "jumped"?', c: ['t', 'd', 'id', 'ed'], a: 't', e: 'Jump ends in p, so -ed says t: jumpt.' },
+    { t: 'mc', q: 'What does -ed say in "played"?', c: ['d', 't', 'id', 'ed'], a: 'd', e: 'Play ends in a buzzing vowel sound, so -ed says d.' },
+    { t: 'mc', q: 'What does -ed say in "wanted"?', c: ['id', 't', 'd', 'ed'], a: 'id', e: 'Want ends in t, so -ed adds a syllable: want-id.' },
+    { t: 'mc', q: 'What does -ed say in "kissed"?', c: ['t', 'd', 'id', 'ed'], a: 't', e: 'Kiss ends in s, so -ed says t.' },
+    { t: 'mc', q: 'What does -ed say in "painted"?', c: ['id', 't', 'd', 'ed'], a: 'id', e: 'Paint ends in t, so -ed says id: paint-id.' },
+    { t: 'mc', q: 'What does -ed say in "called"?', c: ['d', 't', 'id', 'ed'], a: 'd', e: 'Call ends in l, which buzzes, so -ed says d.' },
+    { t: 'mc', q: 'Which word has -ed saying "id"?', c: ['needed', 'looked', 'rained', 'helped'], a: 'needed', e: 'Need ends in d, so needed adds a syllable: need-id.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['jumped', 'jumpt', 'jumpd', 'jummped'], a: 'jumped', e: 'It sounds like t, but it is spelled -ed: jumped.' },
+    { t: 'tap', q: 'Tap the word where -ed adds a syllable.', s: 'She waited and then walked home.', a: ['waited'], e: 'Wait ends in t, so waited has an extra syllable: wait-id.' },
+    { t: 'tap', q: 'Tap the word where -ed says "t".', s: 'He laughed and smiled at me.', a: ['laughed'], e: 'Laugh ends in an f sound, so -ed says t. Smiled says d.' },
+    { t: 'fill', q: 'Add -ed to "fix".', s: 'Dad ___ my bike yesterday.', a: ['fixed'], e: 'Fix + ed = fixed. It sounds like fixt.' },
+  ]),
   U('pt-ea', 'patterns', 'The ea Team', '🍞', [
     L('ea says long e', `<p>When <b>e</b> and <b>a</b> team up, they usually say long e, like the e in <i>me</i>:</p><ul><li>${TW('eat', 'ea', 'ee')} ${TW('sea', 'ea', 'ee')} ${TW('leaf', 'ea', 'ee')}</li><li>${TW('beach', 'ea', 'ee')} ${TW('dream', 'ea', 'ee')} ${TW('teach', 'ea', 'ee')}</li></ul><p class="tip">Try long e first. It is right most of the time!</p>`),
     L('ea can say short e or long a', `<p>Sometimes ea says <b>short e</b>, like in <i>bed</i>:</p><ul><li>${TW('bread', 'ea', 'eh')} ${TW('head', 'ea', 'eh')} ${TW('feather', 'ea', 'eh')}</li></ul><p>A few words say <b>long a</b>, like in <i>cake</i>:</p><ul><li>${TW('great', 'ea', 'ay')} ${TW('steak', 'ea', 'ay')} ${TW('break', 'ea', 'ay')}</li></ul><p class="tip">If long e sounds silly, try short e: "heed" is wrong here, but "hed" is head!</p>`),
@@ -341,6 +437,22 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Fill in the letters that say aw.', s: 'I b___t a new book at the store.', a: ['ough'], e: 'Bought: here ough says aw.' },
     { t: 'fill', q: 'Fill in the letters that say aw.', s: 'My cat c___t a ball of yarn.', a: ['augh'], e: 'Caught: augh says aw, so it sounds like kawt.' },
   ]),
+  U('pt-ough', 'patterns', 'The Many Sounds of ough', '🍩', [
+    L('Sort ough by its sound', `<ul><li>oh: ${TW('dough', 'ough', 'oh')} ${TW('though', 'ough', 'oh')}</li><li>oo: ${TW('through', 'ough', 'oo')}</li><li>uff: ${TW('tough', 'ough', 'uff')} ${TW('rough', 'ough', 'uff')} ${TW('enough', 'ough', 'uff')}</li><li>off: ${TW('cough', 'ough', 'off')} ${TW('trough', 'ough', 'off')}</li><li>aw: ${TW('bought', 'ough', 'aw')} ${TW('thought', 'ough', 'aw')}</li><li>ow: ${TW('bough', 'ough', 'ow')} ${TW('drought', 'ough', 'ow')}</li></ul><p class="tip">Silly sentence: though the tough dog coughed, he thought it through.</p>`),
+    L('The -ought family', `<p>Most <b>-ought</b> words say "awt", and many are past tense:</p><ul><li>buy → ${TW('bought', 'ough', 'aw')}</li><li>bring → ${TW('brought', 'ough', 'aw')}</li><li>think → ${TW('thought', 'ough', 'aw')}</li><li>fight → ${TW('fought', 'ough', 'aw')}</li></ul><p class="tip">-aught sounds the same: catch → caught, teach → taught.</p>`),
+  ], [
+    { t: 'mc', q: 'Which word rhymes with "stuff"?', c: ['tough', 'though', 'through', 'bough'], a: 'tough', e: 'In tough, ough says uff.' },
+    { t: 'mc', q: 'Which word rhymes with "go"?', c: ['dough', 'cough', 'bought', 'rough'], a: 'dough', e: 'In dough, ough says long o.' },
+    { t: 'mc', q: 'Which word rhymes with "blue"?', c: ['through', 'though', 'tough', 'thought'], a: 'through', e: 'In through, ough says oo.' },
+    { t: 'mc', q: 'Which word rhymes with "cow"?', c: ['bough', 'dough', 'cough', 'enough'], a: 'bough', e: 'A bough is a big branch. Its ough says ow.' },
+    { t: 'mc', q: 'Which word rhymes with "off"?', c: ['cough', 'tough', 'dough', 'bough'], a: 'cough', e: 'In cough, ough says off.' },
+    { t: 'mc', q: 'What is the past tense of "bring"?', c: ['brought', 'brung', 'braught', 'bringed'], a: 'brought', e: 'Bring becomes brought, part of the -ought family.' },
+    { t: 'mc', q: 'What is the past tense of "think"?', c: ['thought', 'thinked', 'thaught', 'thunk'], a: 'thought', e: 'Think becomes thought.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['enough', 'enuff', 'enouf', 'enugh'], a: 'enough', e: 'Enough uses ough for the uff sound.' },
+    { t: 'tap', q: 'Tap the word where ough says long o.', s: 'We baked bread with the dough today.', a: ['dough'], e: 'Dough rhymes with go.' },
+    { t: 'tap', q: 'Tap the word where ough says aw.', s: 'Dad bought a red kite for me.', a: ['bought'], e: 'Bought rhymes with caught.' },
+    { t: 'fill', q: 'Fill in the missing letters.', s: 'I have a bad c___ and a sore throat.', a: ['ough'], e: 'Cough: here ough says off.' },
+  ]),
   U('pt-ph-gh', 'patterns', 'ph, gh and ch Sounds', '🐘', [
     L('ph says f', `<p>When <b>p</b> and <b>h</b> team up, they say f.</p><ul><li>${TW('phone', 'ph', 'f')} ${TW('photo', 'ph', 'f')}</li><li>${TW('dolphin', 'ph', 'f')} ${TW('elephant', 'ph', 'f')} ${TW('alphabet', 'ph', 'f')}</li><li>${TW('graph', 'ph', 'f')} ${TW('trophy', 'ph', 'f')}</li></ul><p class="tip">An elephant talking on the phone? Both spell f with ph!</p>`),
     L('gh can say f, ch can say k', `<ul><li><b>gh</b> at the end can say f: ${TW('laugh', 'gh', 'f')} ${TW('enough', 'gh', 'f')} ${TW('rough', 'gh', 'f')}</li><li><b>ch</b> can say k: ${TW('school', 'ch', 'k')} ${TW('echo', 'ch', 'k')} ${TW('stomach', 'ch', 'k')} ${TW('character', 'ch', 'k')}</li></ul><p class="tip">Gh is silent in <i>night</i> and <i>eight</i>. Say the word to hear it.</p>`),
@@ -372,6 +484,54 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Fill in the ending: -le, -el, -al or -il.', s: 'The train went into a dark tunn___.', a: ['el'], e: 'Tunnel ends in -el. Picture a camel in a tunnel.' },
     { t: 'fill', q: 'Fill in the ending: -le, -el, -al or -il.', s: 'A spoon can be made of met___.', a: ['al'], e: 'Metal ends in -al, like animal.' },
     { t: 'fill', q: 'Fill in the ending: -le, -el, -al or -il.', s: 'We found a dinosaur foss___.', a: ['il'], e: 'Fossil ends in -il, like pencil. Only a few words do.' },
+  ]),
+  U('pt-drop-e', 'patterns', 'Drop the E', '🚲', [
+    L('Drop e before a vowel ending', `<p>If a word ends in silent e, <b>drop the e</b> before an ending that starts with a vowel (-ing, -ed, -er):</p><p>${WC('make', 'ing', 'making')} ${WC('hope', 'ed', 'hoped')} ${WC('ride', 'er', 'rider')}</p><p class="tip">The new vowel does the e's job, so the e can go.</p>`),
+    L('Keep e before a consonant ending', `<p>Keep the e when the ending starts with a consonant (-ful, -ly, -ment, -less):</p><p>${WC('hope', 'ful', 'hopeful')} ${WC('safe', 'ly', 'safely')} ${WC('move', 'ment', 'movement')}</p><p class="tip">Ending starts with a vowel? Drop the e. A consonant? Keep it.</p>`),
+  ], [
+    { t: 'mc', q: 'make + ing = ?', c: ['making', 'makeing', 'makking', 'makin'], a: 'making', e: '-ing starts with a vowel, so drop the e: making.' },
+    { t: 'mc', q: 'ride + er = ?', c: ['rider', 'rideer', 'ridder', 'ridr'], a: 'rider', e: '-er starts with a vowel, so drop the e: rider.' },
+    { t: 'mc', q: 'hope + ful = ?', c: ['hopeful', 'hopful', 'hoppful', 'hopefull'], a: 'hopeful', e: '-ful starts with a consonant, so keep the e: hopeful.' },
+    { t: 'mc', q: 'smile + ing = ?', c: ['smiling', 'smileing', 'smilling', 'smilin'], a: 'smiling', e: 'Drop the e before -ing: smiling.' },
+    { t: 'mc', q: 'care + less = ?', c: ['careless', 'carless', 'carelless', 'carelees'], a: 'careless', e: '-less starts with a consonant, so keep the e: careless.' },
+    { t: 'mc', q: 'bake + ed = ?', c: ['baked', 'bakeed', 'bakked', 'bakd'], a: 'baked', e: 'Drop the e before -ed: baked.' },
+    { t: 'mc', q: 'Which ending makes "hope" drop its e?', c: ['-ing', '-ful', '-less', '-ly'], a: '-ing', e: '-ing starts with a vowel: hoping. The others start with a consonant.' },
+    { t: 'tap', q: 'Tap the word that dropped an e.', s: 'She was riding a fast horse.', a: ['riding'], e: 'Ride + ing = riding. The e was dropped.' },
+    { t: 'tap', q: 'Tap the word made from a silent e word plus an ending.', s: 'We had a lovely day at the beach.', a: ['lovely'], e: 'Love + ly = lovely. -ly starts with a consonant, so the e stays.' },
+    { t: 'fill', q: 'Add -ing to "come".', s: 'They are ___ to my party.', a: ['coming'], e: 'Drop the e before -ing: coming.' },
+    { t: 'fill', q: 'Add -ment to "excite".', s: 'The party was full of ___.', a: ['excitement'], e: 'Keep the e before -ment: excitement.' },
+  ]),
+  U('pt-double', 'patterns', 'Double or Not?', '🐸', [
+    L('The 1-1-1 rule', `<p>Double the last letter before a vowel ending when a word has <b>1</b> syllable, <b>1</b> short vowel and <b>1</b> last consonant.</p><p>${WC('hop', 'ing', 'hopping')} ${WC('big', 'er', 'bigger')} ${WC('stop', 'ed', 'stopped')}</p><p class="tip">The double letter guards the short vowel: hopping (short o), hoping (long o).</p>`),
+    L('When not to double', `<ul><li>Two last consonants: ${WC('jump', 'ing', 'jumping')}</li><li>Two vowels: ${WC('rain', 'ed', 'rained')}</li><li>A consonant ending: ${WC('sad', 'ness', 'sadness')}</li><li>Never w, x or y: ${WC('snow', 'ing', 'snowing')} ${WC('box', 'es', 'boxes')}</li></ul><p class="tip">Check 1-1-1. All three? Double it!</p>`),
+  ], [
+    { t: 'mc', q: 'hop + ing = ?', c: ['hopping', 'hoping', 'hopeing', 'hopinng'], a: 'hopping', e: 'Hop is 1-1-1, so double the p: hopping. Hoping comes from hope.' },
+    { t: 'mc', q: 'swim + er = ?', c: ['swimmer', 'swimer', 'swimmar', 'swimmor'], a: 'swimmer', e: 'Swim is 1-1-1, so double the m: swimmer.' },
+    { t: 'mc', q: 'jump + ed = ?', c: ['jumped', 'jumpped', 'jumpt', 'jummped'], a: 'jumped', e: 'Jump ends in two consonants, so no doubling: jumped.' },
+    { t: 'mc', q: 'run + ing = ?', c: ['running', 'runing', 'runnig', 'runninng'], a: 'running', e: 'Run is 1-1-1, so double the n: running.' },
+    { t: 'mc', q: 'sit + ing = ?', c: ['sitting', 'siteing', 'sittin', 'sitteng'], a: 'sitting', e: 'Sit is 1-1-1, so double the t: sitting.' },
+    { t: 'mc', q: 'rain + ing = ?', c: ['raining', 'rainning', 'rainin', 'raineng'], a: 'raining', e: 'Rain has two vowels, so no doubling: raining.' },
+    { t: 'mc', q: 'Why does "big" double its g in "bigger"?', c: ['1 syllable, 1 short vowel, 1 last consonant', 'Every word doubles its last letter before -er', 'Words that describe size always double', 'The g has to say j, so it is doubled'], a: '1 syllable, 1 short vowel, 1 last consonant', e: 'Big passes the 1-1-1 check, so it doubles: bigger.' },
+    { t: 'tap', q: 'Tap the word with a letter doubled by the 1-1-1 rule.', s: 'The dog was digging in the garden.', a: ['digging'], e: 'Dig + ing = digging. Dig is 1-1-1.' },
+    { t: 'tap', q: 'Tap the word where the last letter was not doubled.', s: 'The kids were jumping and clapping.', a: ['jumping'], e: 'Jump ends in two consonants, so jumping has no double letter.' },
+    { t: 'fill', q: 'Add -ed to "stop".', s: 'The bus ___ at the corner.', a: ['stopped'], e: 'Stop is 1-1-1: stopped.' },
+    { t: 'fill', q: 'Add -ing to "snow".', s: 'Look, it is ___ outside!', a: ['snowing'], e: 'Never double w: snowing.' },
+  ]),
+  U('pt-y-to-i', 'patterns', 'Y to I', '🐞', [
+    L('Change y to i', `<p>When a word ends in <b>consonant + y</b>, change the y to <b>i</b> before most endings:</p><p>${WC('baby', 'es', 'babies')} ${WC('happy', 'ness', 'happiness')} ${WC('cry', 'ed', 'cried')} ${WC('funny', 'er', 'funnier')}</p><p class="tip">Before an ending, a shy y at the end turns into i.</p>`),
+    L('Keep the y', `<ul><li>A vowel before the y: ${WC('play', 'ed', 'played')} ${WC('toy', 's', 'toys')}</li><li>Adding -ing: ${WC('cry', 'ing', 'crying')} ${WC('fly', 'ing', 'flying')}</li></ul><p class="tip">English almost never writes ii, so -ing keeps the y.</p>`),
+  ], [
+    { t: 'mc', q: 'baby + s = ?', c: ['babies', 'babys', 'babyes', 'babbies'], a: 'babies', e: 'Consonant + y: change y to i and add -es: babies.' },
+    { t: 'mc', q: 'happy + ness = ?', c: ['happiness', 'happyness', 'happines', 'hapiness'], a: 'happiness', e: 'Change y to i: happiness.' },
+    { t: 'mc', q: 'play + ed = ?', c: ['played', 'plaied', 'playd', 'playyed'], a: 'played', e: 'A vowel comes before the y, so keep it: played.' },
+    { t: 'mc', q: 'cry + ing = ?', c: ['crying', 'criing', 'cryeing', 'criying'], a: 'crying', e: '-ing keeps the y: crying.' },
+    { t: 'mc', q: 'try + ed = ?', c: ['tried', 'tryed', 'tride', 'tryied'], a: 'tried', e: 'Consonant + y: change y to i: tried.' },
+    { t: 'mc', q: 'monkey + s = ?', c: ['monkeys', 'monkies', 'monkeyes', 'monkeis'], a: 'monkeys', e: 'A vowel (e) comes before the y, so keep it: monkeys.' },
+    { t: 'mc', q: 'Why does "toy" keep its y in "toys"?', c: ['A vowel comes before the y', 'Words for things you play with keep y', 'Short words always keep their y', 'Adding -s never changes a word'], a: 'A vowel comes before the y', e: 'Toy has o before the y, so the y stays.' },
+    { t: 'tap', q: 'Tap the word where y changed to i.', s: 'The puppies played in the yard.', a: ['puppies'], e: 'Puppy becomes puppies. Played keeps its y.' },
+    { t: 'tap', q: 'Tap the word with an ending that kept its y.', s: 'The baby was crying for her bottle.', a: ['crying'], e: 'Cry + ing = crying. -ing keeps the y.' },
+    { t: 'fill', q: 'Add -er to "easy".', s: 'This puzzle is ___ than that one.', a: ['easier'], e: 'Change y to i: easier.' },
+    { t: 'fill', q: 'Add -s to "day".', s: 'There are seven ___ in a week.', a: ['days'], e: 'A vowel comes before the y, so keep it: days.' },
   ]),
   U('pt-tion-sion', 'patterns', '-tion, -sion and -cian', '🎬', [
     L('-tion says shun', `<p>At the end of a word, <b>-tion</b> says "shun". It is the most common way to spell that sound.</p><ul><li>${TW('action', 'tion', 'shun')} ${TW('station', 'tion', 'shun')}</li><li>${TW('lotion', 'tion', 'shun')} ${TW('nation', 'tion', 'shun')}</li></ul><p class="tip">Not sure how to spell "shun"? Try -tion first.</p>`),
@@ -438,6 +598,22 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Fill in the three letters that say long o.', s: 'We hiked up to a flat plat___.', a: ['eau'], e: 'Plateau: the French team eau says long o.' },
     { t: 'fill', q: 'Fill in the letters that say k.', s: 'Every snowflake is uni___.', a: ['que'], e: 'Unique: the French ending que says k.' },
   ]),
+  U('pt-able-ible', 'patterns', '-able, -ible and -ful', '🧩', [
+    L('Whole word? Use -able', `<p>If the part before the ending is a <b>whole word</b>, it usually takes <b>-able</b>:</p><p>${WC('read', 'able', 'readable')} ${WC('break', 'able', 'breakable')} ${WC('enjoy', 'able', 'enjoyable')}</p><p>If it is <b>not</b> a whole word, it usually takes <b>-ible</b>: <i>visible, possible, terrible</i>.</p><p class="tip">Vis and poss are not words on their own, so -ible.</p>`),
+    L('-ful, -ly and -ness', `<p><b>-ful</b> has only one l, even though full has two: ${WC('help', 'ful', 'helpful')} ${WC('beauty', 'ful', 'beautiful')}</p><p><b>-ly</b> and <b>-ness</b> keep the whole word: ${WC('kind', 'ness', 'kindness')} ${WC('real', 'ly', 'really')}</p><p class="tip">Really has two l's: real + ly.</p>`),
+  ], [
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['washable', 'washible', 'washeble', 'washabel'], a: 'washable', e: 'Wash is a whole word, so -able: washable.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['possible', 'possable', 'posible', 'possibel'], a: 'possible', e: 'Poss is not a word on its own, so -ible: possible.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['visible', 'visable', 'visibel', 'vissible'], a: 'visible', e: 'Vis is not a word on its own, so -ible: visible.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['comfortable', 'comfortible', 'comfterble', 'comfortabel'], a: 'comfortable', e: 'Comfort is a whole word, so -able: comfortable.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['helpful', 'helpfull', 'helpfel', 'helpfol'], a: 'helpful', e: '-ful has only one l: helpful.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['beautiful', 'beautyful', 'beautifull', 'beutiful'], a: 'beautiful', e: 'Beauty changes y to i, and -ful has one l: beautiful.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['really', 'realy', 'reely', 'realley'], a: 'really', e: 'Real + ly = really, with two l\'s.' },
+    { t: 'mc', q: '"Read" is a whole word. Which ending fits?', c: ['-able', '-ible', '-uble', '-eble'], a: '-able', e: 'A whole word usually takes -able: readable.' },
+    { t: 'tap', q: 'Tap the word that ends in -ible.', s: 'It is not possible to lift a car.', a: ['possible'], e: 'Possible ends in -ible.' },
+    { t: 'fill', q: 'Add -ful to "thank".', s: 'I am ___ for your help.', a: ['thankful'], e: 'Thank + ful = thankful, with one l.' },
+    { t: 'fill', q: 'Add -ness to "dark".', s: 'The ___ came at night.', a: ['darkness'], e: 'Dark + ness = darkness.' },
+  ]),
   U('pt-cious', 'patterns', '-cious, -tious and -cial', '😋', [
     L('-cious and -tious say shus', `<p><b>-cious</b> and <b>-tious</b> both say "shus". They make describing words.</p><ul><li>${TW('delicious', 'cious', 'shus')} ${TW('precious', 'cious', 'shus')} ${TW('spacious', 'cious', 'shus')}</li><li>${TW('cautious', 'tious', 'shus')} ${TW('nutritious', 'tious', 'shus')}</li></ul><p class="tip">If the base word ends in ce, use -cious: space, spacious. Grace, gracious.</p>`),
     L('-cial, -tial and -ous', `<ul><li><b>-cial</b> says "shul": ${TW('special', 'cial', 'shul')} ${TW('social', 'cial', 'shul')}</li><li><b>-tial</b> says "shul" too: ${TW('partial', 'tial', 'shul')} ${TW('initial', 'tial', 'shul')}</li><li>Plain <b>-ous</b> says "us": ${TW('famous', 'ous', 'us')} ${TW('nervous', 'ous', 'us')}</li></ul><p class="tip">Your birthday is a spe<b>cial</b> day, and the cake is deli<b>cious</b>!</p>`),
@@ -500,7 +676,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which is a stronger verb for "walked slowly"?', c: ['ran', 'strolled', 'jumped', 'shouted'], a: 'strolled', e: 'Strolled means walked slowly and relaxed.' },
   ]),
   U('adjectives', 'pos', 'Adjectives', '🎨', [
-    L('Describing words', `<p>An <b>adjective</b> describes a noun. It tells <b>what kind</b>, <b>which one</b>, or <b>how many</b>.</p><p><i>a <b>tiny brown</b> mouse, <b>three</b> puppies, <b>that</b> house</i></p><p>The articles <b>a, an, the</b> are adjectives too. Use <b>an</b> before a vowel sound: <i>an apple, an hour</i>.</p>`),
+    L('Describing words', `<p>An <b>adjective</b> describes a noun. It tells <b>what kind</b>, <b>which one</b>, or <b>how many</b>.</p><p><i>a <b>tiny brown</b> mouse, <b>three</b> puppies, <b>that</b> house</i></p><p>The articles <b>a, an, the</b> are adjectives too. Use <b>an</b> before a vowel sound: <i>an apple, an hour</i>.</p><p class="tip">Trick: an adjective answers "What kind?", "How many?" or "Which one?"</p>`),
     L('Comparing', `<p>Compare <b>two</b> things: add <b>-er</b> or use <b>more</b>: <i>taller, more beautiful</i>.</p><p>Compare <b>three or more</b>: add <b>-est</b> or use <b>most</b>: <i>tallest, most beautiful</i>.</p><p>Irregular: good → better → best, bad → worse → worst.</p><p>Short word ending consonant-vowel-consonant? Double it: big → bigger → biggest.</p>`),
   ], [
     { t: 'tap', q: 'Tap the adjectives.', s: 'A tiny brown mouse hid in the old barn.', a: ['tiny', 'brown', 'old'], e: 'Tiny and brown describe the mouse; old describes the barn.' },
@@ -525,7 +701,7 @@ export const ENGLISH_UNITS = [
     { t: 'tap', q: 'Tap the word that tells how often.', s: 'He always brushes his teeth.', a: ['always'], e: 'Always tells how often he brushes. Other how-often words: often, never, sometimes.' },
   ]),
   U('connectors', 'pos', 'Prepositions, Conjunctions & Interjections', '🔗', [
-    L('Prepositions', `<p>A <b>preposition</b> shows where or when something is, compared to something else.</p><p><b>in, on, under, over, between, behind, beside, after, before, during, through</b></p><p><i>The cat hid <b>under</b> the bed.</i></p>`),
+    L('Prepositions', `<p>A <b>preposition</b> shows where or when something is, compared to something else.</p><p><b>in, on, under, over, between, behind, beside, after, before, during, through</b></p><p><i>The cat hid <b>under</b> the bed.</i></p><p class="tip">Trick: a preposition is anywhere a squirrel can go: up the tree, under the log, around the bush.</p>`),
     L('Conjunctions', `<p>A <b>conjunction</b> joins words or sentences. Remember <b>FANBOYS</b>: <b>F</b>or, <b>A</b>nd, <b>N</b>or, <b>B</b>ut, <b>O</b>r, <b>Y</b>et, <b>S</b>o.</p><p>Others: <b>because, although, when, if, while</b>.</p><p><i>I was hungry, <b>so</b> I made a sandwich.</i></p>`),
     L('Interjections', `<p>An <b>interjection</b> shows strong feeling: <b>Wow! Oops! Hooray! Ouch! Yikes!</b></p><p>Use an exclamation point or a comma after it: <i>Oops, I dropped my spoon!</i></p>`),
   ], [
@@ -542,7 +718,7 @@ export const ENGLISH_UNITS = [
   // ---------------- Sentences ----------------
   U('subject-predicate', 'sent', 'Subjects & Predicates', '🧩', [
     L('Two parts of a sentence', `<p>Every complete sentence has:</p><ul><li>a <b>subject</b>: who or what the sentence is about</li><li>a <b>predicate</b>: what the subject does or is</li></ul><p><i>[<b>The noisy crows</b>] [<b>woke everyone up</b>].</i></p><p>The <b>simple subject</b> is the main noun (crows). The <b>simple predicate</b> is the main verb (woke).</p>`),
-    L('Compound subjects and predicates', `<p><b>Compound subject</b>: two subjects share a verb: <i><b>Ben and Ava</b> played chess.</i></p><p><b>Compound predicate</b>: one subject does two things: <i>The dog <b>barked and wagged</b> its tail.</i></p>`),
+    L('Compound subjects and predicates', `<p><b>Compound subject</b>: two subjects share a verb: <i><b>Ben and Ava</b> played chess.</i></p><p><b>Compound predicate</b>: one subject does two things: <i>The dog <b>barked and wagged</b> its tail.</i></p><p class="tip">Trick: ask "Who or what?" to find the subject. Ask "Did what?" to find the predicate.</p>`),
   ], [
     { t: 'tap', q: 'Tap the simple subject.', s: 'The tall giraffe ate leaves.', a: ['giraffe'], e: 'The sentence is about the giraffe.' },
     { t: 'tap', q: 'Tap the simple predicate (main verb).', s: 'My little brother giggled loudly.', a: ['giggled'], e: 'Giggled is what the brother did.' },
@@ -554,7 +730,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Every complete sentence needs...', c: ['a subject and a predicate', 'an adjective and an adverb', 'a comma and a period', 'two verbs and a noun'], a: 'a subject and a predicate', e: 'Who/what + what they do or are.' },
   ]),
   U('sentence-types', 'sent', 'Four Kinds of Sentences', '❗', [
-    L('Sentence types', `<ul><li><b>Declarative</b> - tells something. Ends with <b>.</b> <i>The moon orbits Earth.</i></li><li><b>Interrogative</b> - asks something. Ends with <b>?</b> <i>Do you like pizza?</i></li><li><b>Imperative</b> - gives a command. Ends with <b>.</b> or <b>!</b> <i>Please close the door.</i></li><li><b>Exclamatory</b> - shows strong feeling. Ends with <b>!</b> <i>What an amazing goal!</i></li></ul>`),
+    L('Sentence types', `<ul><li><b>Declarative</b> - tells something. Ends with <b>.</b> <i>The moon orbits Earth.</i></li><li><b>Interrogative</b> - asks something. Ends with <b>?</b> <i>Do you like pizza?</i></li><li><b>Imperative</b> - gives a command. Ends with <b>.</b> or <b>!</b> <i>Please close the door.</i></li><li><b>Exclamatory</b> - shows strong feeling. Ends with <b>!</b> <i>What an amazing goal!</i></li></ul><p class="tip">Trick: a command often starts with a doing word: Sit down.</p>`),
   ], [
     { t: 'mc', q: 'What kind of sentence is "Please close the door."?', c: ['declarative', 'interrogative', 'imperative', 'exclamatory'], a: 'imperative', e: 'An imperative sentence gives a command or makes a request. Please close the door tells you what to do.' },
     { t: 'mc', q: 'What kind of sentence is "Do you like pizza?"', c: ['declarative', 'interrogative', 'imperative', 'exclamatory'], a: 'interrogative', e: 'An interrogative sentence asks a question and ends with a question mark.' },
@@ -566,7 +742,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'A declarative sentence...', c: ['tells something', 'asks something', 'gives an order', 'shows surprise'], a: 'tells something', e: 'Declare means to tell or say. A declarative sentence tells something and ends with a period.' },
   ]),
   U('fragments', 'sent', 'Fragments & Run-ons', '🧱', [
-    L('Fragments', `<p>A <b>fragment</b> is only part of a sentence. It is missing a subject or a predicate, or it is not a complete thought.</p><ul><li><i>Ran to the store.</i> (Who ran?)</li><li><i>The puppy in the basket.</i> (What did it do?)</li><li><i>Because it rained.</i> (Then what?)</li></ul>`),
+    L('Fragments', `<p>A <b>fragment</b> is only part of a sentence. It is missing a subject or a predicate, or it is not a complete thought.</p><ul><li><i>Ran to the store.</i> (Who ran?)</li><li><i>The puppy in the basket.</i> (What did it do?)</li><li><i>Because it rained.</i> (Then what?)</li></ul><p class="tip">Trick: read it alone. If you have to ask "Who?" or "Did what?", it is a fragment.</p>`),
     L('Run-ons', `<p>A <b>run-on</b> jams two sentences together with no break.</p><p>✗ <i>I like cats they are soft.</i></p><p>Fix it with a period, or a comma + conjunction:</p><p>✓ <i>I like cats. They are soft.</i><br>✓ <i>I like cats, because they are soft.</i></p>`),
   ], [
     { t: 'mc', q: 'Which is a complete sentence?', c: ['The bird sang a song.', 'Under the big tree.', 'Running very fast.', 'Because it rained.'], a: 'The bird sang a song.', e: 'It has a subject (bird) and predicate (sang a song).' },
@@ -580,7 +756,7 @@ export const ENGLISH_UNITS = [
   ]),
   U('agreement', 'sent', 'Subject-Verb Agreement', '🤝', [
     L('Make them match', `<p>The subject and verb must <b>agree</b>.</p><ul><li>One (singular) → the verb ends in <b>-s</b>: <i>The dog <b>barks</b>.</i></li><li>More than one (plural) → no -s: <i>The dogs <b>bark</b>.</i></li><li><b>I</b> and <b>you</b> use the plain form: <i>I <b>run</b>.</i></li><li>Two subjects joined by <b>and</b> are plural: <i>Tom and Mia <b>are</b> friends.</i></li><li><b>Everyone, each, nobody</b> are singular: <i>Everyone <b>gets</b> a snack.</i></li></ul>`),
-    L('Tricky ones', `<p>Ignore the words in between! <i>The box <s>of crayons</s> <b>is</b> on the desk.</i> The subject is <b>box</b>.</p><p>With <b>or / nor</b>, match the closer subject: <i>Neither the cat nor the dog <b>is</b> hungry.</i></p>`),
+    L('Tricky ones', `<p>Ignore the words in between! <i>The box <s>of crayons</s> <b>is</b> on the desk.</i> The subject is <b>box</b>.</p><p>With <b>or / nor</b>, match the closer subject: <i>Neither the cat nor the dog <b>is</b> hungry.</i></p><p class="tip">Trick: one dog runs, two dogs run. Only one of them gets the s.</p>`),
   ], [
     { t: 'mc', q: 'The birds ___ every morning.', c: ['sing', 'sings'], a: 'sing', e: 'More than one bird is plural, and plural subjects use the verb without -s: birds sing.' },
     { t: 'mc', q: 'My sister ___ the piano.', c: ['play', 'plays'], a: 'plays', e: 'Sister is one person (singular), so add -s: my sister plays.' },
@@ -720,7 +896,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which needs capitals?', c: ['the amazon river', 'a long river', 'the river bank', 'river water'], a: 'the amazon river', e: 'The Amazon River is a specific place.' },
   ]),
   U('commas', 'punct', 'End Marks & Commas', '✏️', [
-    L('Commas: where they go', `<ul><li><b>Lists</b>: <i>eggs, milk, and bread</i></li><li><b>Dates</b>: <i>July 4, 2026</i></li><li><b>City and state</b>: <i>Austin, Texas</i></li><li>After <b>intro words</b>: <i>Yes, I can come. After lunch, we played.</i></li><li>Before a <b>conjunction joining two sentences</b>: <i>I studied, and I passed.</i></li><li><b>Talking to someone</b>: <i>Mom, can I go?</i></li></ul>`),
+    L('Commas: where they go', `<ul><li><b>Lists</b>: <i>eggs, milk, and bread</i></li><li><b>Dates</b>: <i>July 4, 2026</i></li><li><b>City and state</b>: <i>Austin, Texas</i></li><li>After <b>intro words</b>: <i>Yes, I can come. After lunch, we played.</i></li><li>Before a <b>conjunction joining two sentences</b>: <i>I studied, and I passed.</i></li><li><b>Talking to someone</b>: <i>Mom, can I go?</i></li></ul><p class="tip">Trick: a list needs commas: red, blue and green.</p>`),
   ], [
     { t: 'mc', q: 'Which uses commas correctly in a list?', c: ['I packed socks, shirts, and shoes.', 'I packed, socks shirts and shoes.', 'I packed socks shirts, and, shoes.', 'I, packed socks, shirts and shoes.'], a: 'I packed socks, shirts, and shoes.', e: 'Commas separate the list items.' },
     { t: 'mc', q: 'Which date is written correctly?', c: ['May 5, 2025', 'May, 5 2025', 'May 5 2025,', 'May, 5, 2025'], a: 'May 5, 2025', e: 'The comma goes between the day and the year.' },
@@ -745,7 +921,7 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Write the contraction for "they are".', s: '___ coming to the party.', a: ["they're"], e: 'A contraction squeezes two words and uses an apostrophe for the missing letter: they are, they\'re.' },
   ]),
   U('quotes', 'punct', 'Quotation Marks', '💬', [
-    L('Showing what people say', `<p>Put <b>quotation marks</b> around the exact words someone says.</p><ul><li><i>"I love pizza," said Ella.</i></li><li><i>Leo asked, "Where are my shoes?"</i></li></ul><p>Rules: capitalize the first word of the quote, and put the comma, period, ? or ! <b>inside</b> the closing marks.</p><p>Also use quotation marks for titles of short works like songs, poems and stories: <i>"Happy Birthday"</i>.</p>`),
+    L('Showing what people say', `<p>Put <b>quotation marks</b> around the exact words someone says.</p><ul><li><i>"I love pizza," said Ella.</i></li><li><i>Leo asked, "Where are my shoes?"</i></li></ul><p>Rules: capitalize the first word of the quote, and put the comma, period, ? or ! <b>inside</b> the closing marks.</p><p>Also use quotation marks for titles of short works like songs, poems and stories: <i>"Happy Birthday"</i>.</p><p class="tip">Trick: end marks go inside the quotes.</p>`),
   ], [
     { t: 'mc', q: 'Which is punctuated correctly?', c: ['"I love pizza," said Ella.', '"I love pizza" said Ella.', '"I love pizza", said Ella.', 'I love pizza," said Ella.'], a: '"I love pizza," said Ella.', e: 'The comma goes inside the quotation marks.' },
     { t: 'mc', q: 'Which is punctuated correctly?', c: ['Leo asked, "Where are my shoes?"', 'Leo asked "Where are my shoes?"', 'Leo asked, "Where are my shoes"?', 'Leo asked, where are my shoes?'], a: 'Leo asked, "Where are my shoes?"', e: 'Comma before the quote, question mark inside.' },
@@ -777,7 +953,7 @@ export const ENGLISH_UNITS = [
 
   // ---------------- Word Power ----------------
   U('homophones', 'words', 'Homophones', '👂', [
-    L('Sound the same, mean different', `<p><b>Homophones</b> sound alike but have different spellings and meanings.</p><ul><li><b>their</b> (belongs to them) / <b>there</b> (a place) / <b>they're</b> (they are)</li><li><b>your</b> (belongs to you) / <b>you're</b> (you are)</li><li><b>to</b> (toward) / <b>too</b> (also, or very) / <b>two</b> (2)</li><li><b>hear</b> (with ears) / <b>here</b> (this place)</li><li><b>know</b> / <b>no</b>, <b>write</b> / <b>right</b></li></ul>`),
+    L('Sound the same, mean different', `<p><b>Homophones</b> sound alike but have different spellings and meanings.</p><ul><li><b>their</b> (belongs to them) / <b>there</b> (a place) / <b>they're</b> (they are)</li><li><b>your</b> (belongs to you) / <b>you're</b> (you are)</li><li><b>to</b> (toward) / <b>too</b> (also, or very) / <b>two</b> (2)</li><li><b>hear</b> (with ears) / <b>here</b> (this place)</li><li><b>know</b> / <b>no</b>, <b>write</b> / <b>right</b></li></ul><p class="tip">Trick: there has "here" inside it, and both are places.</p>`),
   ], [
     { t: 'mc', q: '___ backpacks are in the hall.', c: ['Their', 'There', "They're"], a: 'Their', e: 'The backpacks belong to them.' },
     { t: 'mc', q: "___ going to love this!", c: ["You're", 'Your'], a: "You're", e: 'You are going to love this.' },
@@ -789,7 +965,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'This soup is ___ hot to eat.', c: ['too', 'to', 'two'], a: 'too', e: 'Too means very or more than enough.' },
   ]),
   U('affixes', 'words', 'Prefixes & Suffixes', '🧬', [
-    L('Prefixes', `<p>A <b>prefix</b> goes at the start of a word and changes its meaning.</p><ul><li><b>un-</b> = not (unhappy)</li><li><b>re-</b> = again (reread)</li><li><b>pre-</b> = before (preview)</li><li><b>dis-</b> = opposite (disagree)</li><li><b>mis-</b> = wrongly (misspell)</li></ul>`),
+    L('Prefixes', `<p>A <b>prefix</b> goes at the start of a word and changes its meaning.</p><ul><li><b>un-</b> = not (unhappy)</li><li><b>re-</b> = again (reread)</li><li><b>pre-</b> = before (preview)</li><li><b>dis-</b> = opposite (disagree)</li><li><b>mis-</b> = wrongly (misspell)</li></ul><p class="tip">Trick: cover the prefix with your finger to find the base word: un-happy.</p>`),
     L('Suffixes', `<p>A <b>suffix</b> goes at the end of a word.</p><ul><li><b>-ful</b> = full of (joyful)</li><li><b>-less</b> = without (fearless)</li><li><b>-er</b> = one who (teacher)</li><li><b>-able</b> = can be (breakable)</li><li><b>-ly</b> = in a way (softly)</li><li><b>-ness</b> = state of being (kindness)</li></ul>`),
   ], [
     { t: 'mc', q: 'What does "reread" mean?', c: ['read again', 'not read', 'read before', 'read wrongly'], a: 'read again', e: 'The prefix re- means again, so reread means read again.' },
@@ -814,7 +990,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Antonym for "generous"', c: ['selfish', 'kind', 'giving', 'rich'], a: 'selfish', e: 'Generous people share; selfish people do not.' },
   ]),
   U('context', 'words', 'Context Clues', '🔍', [
-    L('Be a word detective', `<p>When you meet a new word, look at the words around it for <b>clues</b>.</p><ul><li><b>Definition clue</b>: <i>The desert was <b>arid</b>, which means very dry.</i></li><li><b>Example clue</b>: <i>Fruits such as mangoes and papayas grow in <b>tropical</b> places.</i></li><li><b>Opposite clue</b>: <i>Unlike his <b>timid</b> brother, Jay loved crowds.</i></li><li><b>Synonym clue</b>: <i>She was <b>famished</b> - really hungry!</i></li></ul>`),
+    L('Be a word detective', `<p>When you meet a new word, look at the words around it for <b>clues</b>.</p><ul><li><b>Definition clue</b>: <i>The desert was <b>arid</b>, which means very dry.</i></li><li><b>Example clue</b>: <i>Fruits such as mangoes and papayas grow in <b>tropical</b> places.</i></li><li><b>Opposite clue</b>: <i>Unlike his <b>timid</b> brother, Jay loved crowds.</i></li><li><b>Synonym clue</b>: <i>She was <b>famished</b> - really hungry!</i></li></ul><p class="tip">Trick: read around the word.</p>`),
   ], [
     { t: 'mc', q: '"The desert was so arid that no plants could grow." Arid means...', c: ['very dry', 'very wet', 'very cold', 'very loud'], a: 'very dry', e: 'No plants could grow because there was no water, so arid means very dry.' },
     { t: 'mc', q: '"Maria was famished; she hadn\'t eaten all day." Famished means...', c: ['very hungry', 'very sleepy', 'very happy', 'very late'], a: 'very hungry', e: 'She had not eaten all day, so famished means very hungry.' },
@@ -846,7 +1022,7 @@ export const ENGLISH_UNITS = [
   ]),
   U('connotation', 'words', 'Denotation & Connotation', '💭', [
     L('Dictionary meaning', `<p>The <b>denotation</b> of a word is its exact dictionary meaning.</p><p><i>Home</i> and <i>house</i> both denote a building where people live.</p><p>But <i>home</i> feels warmer, right? That is connotation.</p>`),
-    L('Feeling meaning', `<p>The <b>connotation</b> is the feeling a word carries. It can be <b>positive</b> 😊, <b>neutral</b> 😐 or <b>negative</b> 😟.</p><ul><li><i>slender</i> 😊 · <i>thin</i> 😐 · <i>scrawny</i> 😟</li><li><i>thrifty</i> 😊 · <i>saving</i> 😐 · <i>stingy</i> 😟</li><li><i>curious</i> 😊 · <i>interested</i> 😐 · <i>nosy</i> 😟</li></ul>`),
+    L('Feeling meaning', `<p>The <b>connotation</b> is the feeling a word carries. It can be <b>positive</b> 😊, <b>neutral</b> 😐 or <b>negative</b> 😟.</p><ul><li><i>slender</i> 😊 · <i>thin</i> 😐 · <i>scrawny</i> 😟</li><li><i>thrifty</i> 😊 · <i>saving</i> 😐 · <i>stingy</i> 😟</li><li><i>curious</i> 😊 · <i>interested</i> 😐 · <i>nosy</i> 😟</li></ul><p class="tip">Trick: ask "Would I like to be called this?" Slim or skinny? Thrifty or cheap?</p>`),
     L('Why writers care', `<p>Writers pick words for their connotation to shape how you feel.</p><p><i>The crowd <b>gathered</b>.</i> (calm)<br><i>The crowd <b>swarmed</b>.</i> (wild, a little scary)</p>`),
   ], [
     { t: 'mc', q: 'Which word has the most positive connotation?', c: ['confident', 'arrogant', 'bossy', 'pushy'], a: 'confident', e: 'Confident sounds like a good thing. The others sound rude.' },
@@ -895,7 +1071,7 @@ export const ENGLISH_UNITS = [
 
   // ---------------- Figurative Language ----------------
   U('similes', 'fig', 'Similes & Metaphors', '🌟', [
-    L('Comparing in a creative way', `<p>A <b>simile</b> compares two things using <b>like</b> or <b>as</b>: <i>Her smile was <b>as bright as</b> the sun. He ran <b>like</b> the wind.</i></p><p>A <b>metaphor</b> says one thing <b>is</b> another: <i>The classroom <b>was</b> a zoo.</i> (It was noisy and wild - not full of animals!)</p>`),
+    L('Comparing in a creative way', `<p>A <b>simile</b> compares two things using <b>like</b> or <b>as</b>: <i>Her smile was <b>as bright as</b> the sun. He ran <b>like</b> the wind.</i></p><p>A <b>metaphor</b> says one thing <b>is</b> another: <i>The classroom <b>was</b> a zoo.</i> (It was noisy and wild - not full of animals!)</p><p class="tip">Trick: a simile uses like or as. A metaphor says one thing is another.</p>`),
   ], [
     { t: 'mc', q: '"Her smile was as bright as the sun." This is a...', c: ['simile', 'metaphor', 'idiom', 'hyperbole'], a: 'simile', e: 'A simile compares two things using like or as: bright as the sun.' },
     { t: 'mc', q: '"My brother is a couch potato." This is a...', c: ['simile', 'metaphor'], a: 'metaphor', e: 'It says he IS a couch potato, with no like or as, so it is a metaphor.' },
@@ -907,7 +1083,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Similes use the words...', c: ['like or as', 'and or but', 'is or are', 'very or so'], a: 'like or as', e: 'A simile always compares using like or as: fast like a cheetah, as cold as ice.' },
   ]),
   U('personification', 'fig', 'Personification & Hyperbole', '🎭', [
-    L('Personification', `<p><b>Personification</b> gives human actions or feelings to things that are not human.</p><p><i>The wind <b>whispered</b>. The leaves <b>danced</b>. The old car <b>groaned</b> up the hill.</i></p>`),
+    L('Personification', `<p><b>Personification</b> gives human actions or feelings to things that are not human.</p><p><i>The wind <b>whispered</b>. The leaves <b>danced</b>. The old car <b>groaned</b> up the hill.</i></p><p class="tip">Trick: look for a thing doing something only people do: the wind whispered.</p>`),
     L('Hyperbole', `<p><b>Hyperbole</b> (say: hy-PER-bo-lee) is a huge exaggeration for effect. It isn't meant to be true!</p><p><i>I'm so hungry I could eat a horse. My backpack weighs a ton. I've told you a million times!</i></p>`),
   ], [
     { t: 'mc', q: '"The leaves danced in the wind." This is...', c: ['personification', 'hyperbole', 'simile', 'a fact'], a: 'personification', e: 'Leaves cannot really dance. Giving them a human action is personification.' },
@@ -920,7 +1096,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Why do writers use hyperbole?', c: ['to exaggerate for effect', 'to give exact facts and numbers', 'to ask the reader a question', 'to list items in a certain order'], a: 'to exaggerate for effect', e: 'It makes writing funny or dramatic.' },
   ]),
   U('idioms', 'fig', 'Idioms', '🤔', [
-    L('Sayings that mean something else', `<p>An <b>idiom</b> means something different from its words.</p><ul><li><b>raining cats and dogs</b> = raining very hard</li><li><b>a piece of cake</b> = very easy</li><li><b>break a leg</b> = good luck</li><li><b>spill the beans</b> = tell a secret</li><li><b>under the weather</b> = feeling sick</li><li><b>hit the books</b> = study</li><li><b>cost an arm and a leg</b> = very expensive</li><li><b>hold your horses</b> = wait, be patient</li></ul>`),
+    L('Sayings that mean something else', `<p>An <b>idiom</b> means something different from its words.</p><ul><li><b>raining cats and dogs</b> = raining hard</li><li><b>a piece of cake</b> = easy</li><li><b>break a leg</b> = good luck</li><li><b>spill the beans</b> = tell a secret</li><li><b>under the weather</b> = sick</li><li><b>hit the books</b> = study</li><li><b>cost an arm and a leg</b> = very expensive</li><li><b>hold your horses</b> = be patient</li></ul><p class="tip">Trick: silly picture? It's an idiom!</p>`),
   ], [
     { t: 'mc', q: '"That test was a piece of cake." It was...', c: ['very easy', 'delicious', 'very hard', 'about baking'], a: 'very easy', e: 'A piece of cake is easy to eat, so the idiom means something was very easy.' },
     { t: 'mc', q: '"I\'m feeling under the weather." I feel...', c: ['sick', 'wet', 'cold', 'happy'], a: 'sick', e: 'Under the weather means not well, so you feel a little sick.' },
@@ -932,7 +1108,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: '"Hold your horses!" means...', c: ['Wait / be patient', 'Ride a horse', 'Hurry up', 'Feed the horses'], a: 'Wait / be patient', e: 'People once said this to slow down horses. Now it means slow down and be patient.' },
   ]),
   U('sounds', 'fig', 'Sound Words', '🔊', [
-    L('Alliteration, onomatopoeia, rhyme', `<p><b>Alliteration</b> repeats the beginning sound of nearby words: <i><b>S</b>ally <b>s</b>ells <b>s</b>ea<b>s</b>hells.</i></p><p><b>Onomatopoeia</b> (on-oh-mat-oh-PEE-uh) is a word that sounds like the noise it names: <i>buzz, boom, sizzle, woof, tick</i>.</p><p><b>Rhyme</b> is when words end with the same sound: <i>cat / hat, light / night</i>.</p>`),
+    L('Alliteration, onomatopoeia, rhyme', `<p><b>Alliteration</b> repeats the beginning sound of nearby words: <i><b>S</b>ally <b>s</b>ells <b>s</b>ea<b>s</b>hells.</i></p><p><b>Onomatopoeia</b> (on-oh-mat-oh-PEE-uh) is a word that sounds like the noise it names: <i>buzz, boom, sizzle, woof, tick</i>.</p><p><b>Rhyme</b> is when words end with the same sound: <i>cat / hat, light / night</i>.</p><p class="tip">Trick: onomatopoeia words are sounds you can say: buzz, pop, splash.</p>`),
   ], [
     { t: 'mc', q: '"Sally sells seashells by the seashore." uses...', c: ['alliteration', 'onomatopoeia', 'rhyme', 'hyperbole'], a: 'alliteration', e: 'Sally, sells, seashells and seashore all start with s: that is alliteration.' },
     { t: 'tap', q: 'Tap the onomatopoeia (sound words).', s: 'Buzz went the bee as the door creaked open.', a: ['Buzz', 'creaked'], e: 'Buzz and creaked sound like the noises they name.' },
@@ -970,7 +1146,7 @@ export const ENGLISH_UNITS = [
   ]),
   U('paragraphs', 'read', 'Writing Great Paragraphs', '📝', [
     L('The paragraph sandwich', `<p>🍞 <b>Topic sentence</b> - tells the main idea.</p><p>🥬🧀🍅 <b>Supporting details</b> - 3 or more sentences with reasons, facts or examples.</p><p>🍞 <b>Concluding sentence</b> - wraps it up.</p><p><i>Dogs make great pets. They play fetch. They keep you warm. They guard the house. A dog is a true friend.</i></p>`),
-    L('Transition words', `<p>Transitions help readers follow along.</p><ul><li>Order: <b>first, next, then, finally</b></li><li>Adding: <b>also, in addition, another</b></li><li>Contrast: <b>however, but, on the other hand</b></li><li>Example: <b>for example, for instance</b></li><li>Reason/result: <b>because, so, as a result</b></li></ul>`),
+    L('Transition words', `<p>Transitions help readers follow along.</p><ul><li>Order: <b>first, next, then, finally</b></li><li>Adding: <b>also, in addition, another</b></li><li>Contrast: <b>however, but, on the other hand</b></li><li>Example: <b>for example, for instance</b></li><li>Reason/result: <b>because, so, as a result</b></li></ul><p class="tip">Trick: transitions are bridges between ideas: first, next, then, finally.</p>`),
   ], [
     { t: 'mc', q: 'What is the job of a topic sentence?', c: ['tell the main idea of the paragraph', 'end the story with a twist', 'list every single detail', 'ask the reader a question'], a: 'tell the main idea of the paragraph', e: 'It is the top slice of bread.' },
     { t: 'mc', q: 'Best topic sentence for a paragraph about why dogs make great pets?', c: ['Dogs make wonderful pets for many reasons.', 'My dog is brown with a white spot on his nose.', 'Some dogs bark very loudly at the mail carrier.', 'I went to the park with my family on Sunday.'], a: 'Dogs make wonderful pets for many reasons.', e: 'A topic sentence states the main idea that the rest of the paragraph explains.' },
@@ -1124,7 +1300,7 @@ export const ENGLISH_UNITS = [
   ]),
   U('narrative', 'writing', 'Narrative Writing', '📜', [
     L('Story building blocks', `<p>A <b>narrative</b> tells a story, real or made up. Strong narratives have:</p><ul><li>a <b>hook</b> that grabs the reader</li><li>characters and a <b>setting</b></li><li>a <b>conflict</b> that builds</li><li>events in a clear <b>order</b></li><li>a <b>resolution</b> that ends the story</li></ul>`),
-    L("Show, don't tell", `<p>Instead of naming a feeling, show it with actions and senses.</p><p>Tell: <i>I was nervous.</i></p><p>Show: <i>My knees wobbled, and my sweaty hands smudged the paper.</i></p>`),
+    L("Show, don't tell", `<p>Instead of naming a feeling, show it with actions and senses.</p><p>Tell: <i>I was nervous.</i></p><p>Show: <i>My knees wobbled, and my sweaty hands smudged the paper.</i></p><p class="tip">Trick: show feelings with actions. Not "Sam was scared" but "Sam's knees shook."</p>`),
     L('Dialogue and pacing', `<p><b>Dialogue</b> lets characters speak and shows who they are. Start a new paragraph each time the speaker changes.</p><p><b>Pacing</b> is how fast the story moves. Slow down for big moments with lots of detail. Speed through dull parts with transitions like <i>Three days later,</i>.</p>`),
   ], [
     { t: 'mc', q: 'Which is the best hook for a story?', c: ['The ground shook, and the ceiling lamp began to swing.', 'This story is all about my very long and normal day.', 'I am going to tell you a story about me and my day.', 'Once there was a day, and it was a very good day.'], a: 'The ground shook, and the ceiling lamp began to swing.', e: 'It drops the reader right into the action.' },
@@ -1213,7 +1389,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which sentence shifts mood in a confusing way?', c: ['Open your book, and you should read page 5.', 'Open your book and read page 5.', 'You should open your book and read page 5.', 'Please open your book to page 5.'], a: 'Open your book, and you should read page 5.', e: 'It starts as a command and switches to a suggestion; keep one mood.' },
   ]),
   U('reference', 'words', 'Dictionary, Thesaurus & Glossary', '📕', [
-    L('Where to look', `<ul><li>A <b>dictionary</b> gives a word's meanings, how to say it, its part of speech and where it came from.</li><li>A <b>thesaurus</b> lists <b>synonyms</b> (and often antonyms) to help you pick a better word.</li><li>A <b>glossary</b> is a mini dictionary at the back of one book, with only that book's special words.</li></ul>`),
+    L('Where to look', `<ul><li>A <b>dictionary</b> gives a word's meanings, how to say it, its part of speech and where it came from.</li><li>A <b>thesaurus</b> lists <b>synonyms</b> (and often antonyms) to help you pick a better word.</li><li>A <b>glossary</b> is a mini dictionary at the back of one book, with only that book's special words.</li></ul><p class="tip">Trick: dictionary for meanings, thesaurus for twin words, glossary for words in this book.</p>`),
     L('Reading an entry', `<p>Dictionary words are in <b>ABC order</b>. <b>Guide words</b> at the top of a page show the first and last word on it: a word goes on that page if it fits between them.</p><p>Guide words <i>cat</i> and <i>cow</i>: <i>cloud</i> is on the page, <i>dog</i> is not.</p><p>Many words have several numbered meanings. Pick the one that fits your sentence.</p>`),
   ], [
     { t: 'mc', q: 'You want a stronger word than "big." Where should you look?', c: ['a thesaurus', 'a glossary', 'an atlas', 'an index'], a: 'a thesaurus', e: 'A thesaurus lists synonyms like huge, enormous and giant.' },
@@ -1227,7 +1403,7 @@ export const ENGLISH_UNITS = [
   ]),
   U('genres', 'lit', 'Types of Fiction', '🐉', [
     L('Made-up stories', `<p><b>Fiction</b> is a story the author invents. It comes in many <b>genres</b> (kinds):</p><ul><li><b>Realistic fiction</b>: could really happen today.</li><li><b>Historical fiction</b>: made-up characters in a real time in the past.</li><li><b>Fantasy</b>: magic or impossible creatures.</li><li><b>Science fiction</b>: future science and technology, like robots or space travel.</li><li><b>Mystery</b>: a puzzle or crime to solve.</li></ul>`),
-    L('More kinds', `<ul><li><b>Fables</b>: short stories, often with talking animals, that end with a lesson (a moral).</li><li><b>Myths</b>: old stories that explain nature or tell of gods and heroes.</li><li><b>Folktales</b>: stories passed down by telling them aloud.</li><li><b>Drama</b>: a story written as a script to be acted, with dialogue and stage directions.</li></ul>`),
+    L('More kinds', `<ul><li><b>Fables</b>: short stories, often with talking animals, that end with a lesson (a moral).</li><li><b>Myths</b>: old stories that explain nature or tell of gods and heroes.</li><li><b>Folktales</b>: stories passed down by telling them aloud.</li><li><b>Drama</b>: a story written as a script to be acted, with dialogue and stage directions.</li></ul><p class="tip">Trick: ask "Could this really happen?" If yes, it is realistic fiction.</p>`),
   ], [
     { t: 'mc', q: 'A story about a girl who makes a new friend at her new school is...', c: ['realistic fiction', 'fantasy', 'science fiction', 'a myth'], a: 'realistic fiction', e: 'It could really happen today, with no magic or future science.' },
     { t: 'mc', q: 'A story where a boy finds a wand and talks to dragons is...', c: ['fantasy', 'historical fiction', 'realistic fiction', 'a mystery'], a: 'fantasy', e: 'Magic and dragons cannot really exist, so it is fantasy.' },

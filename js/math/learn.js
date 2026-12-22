@@ -145,4 +145,37 @@ export const LEARN = {
 };
 
 // Short concept card for any skill (falls back to the skill's description if a lesson is missing).
+// Memory tricks: a rhyme, a picture or a shortcut that makes a skill stick. Shown as Hoot's trick on the "How to do it" card.
+export const TRICKS = {
+  'basic-bonds': 'Rainbow trick: draw arches joining 1 and 9, 2 and 8, 3 and 7, 4 and 6. Every arch makes 10.',
+  'dbl-near': 'Double the smaller number, then add 1: 6 + 7 = 6 + 6 + 1 = 13.',
+  'num-round': '5 or more, raise the score. 4 or less, let it rest.',
+  'word-add-sub': 'Clue words: "in all" and "total" mean add. "Left" and "how many more" mean subtract.',
+  'sub-2d-b': 'More on top? No need to stop. More on the floor? Go next door and get 10 more!',
+  'sub-4d': 'Zero trick: 4,000 − 1,234 is the same as 3,999 − 1,233 = 2,766. Take 1 from both, and no borrowing!',
+  'mul-9s': 'Finger trick: for 9 × 4, fold down your 4th finger. 3 fingers on the left, 6 on the right: 36.',
+  'mul-11s': 'Big trick: 11 × 23, split the 2 and 3 and put 2 + 3 = 5 in the middle: 253.',
+  'mul-facts': '5, 6, 7, 8: 56 = 7 × 8. The numbers count in order!',
+  'div-2x1r': 'The remainder must always be smaller than the number you divide by.',
+  'div-3x1': 'Long division steps: Does McDonald\'s Sell Burgers? Divide, Multiply, Subtract, Bring down. Repeat!',
+  'div-3x2': 'Divide, Multiply, Subtract, Bring down: "Does McDonald\'s Sell Burgers?"',
+  'frac-compare': 'Butterfly trick: 2/3 or 3/5? Multiply across: 2 × 5 = 10, 3 × 3 = 9. 10 wins, so 2/3 is bigger.',
+  'frac-add': 'Same bottom? Add the tops and keep the bottom: 1/5 + 2/5 = 3/5.',
+  'frac-of': '"Of" means times. For 3/4 of 20, divide by the bottom (20 ÷ 4 = 5), then times the top (5 × 3 = 15).',
+  'frac-mixed': '7/3: 3 goes into 7 two times with 1 left over, so 7/3 = 2 1/3.',
+  'frac-muldiv': 'To multiply: tops times tops, bottoms times bottoms. 2/3 × 1/4 = 2/12.',
+  'dec-add': 'Line up the dots! Fill gaps with zeros: 3.2 + 9.32 is 3.20 + 9.32.',
+  'dec-muldiv': '× 10 slides the digits one place left: 3.5 × 10 = 35. ÷ 10 slides them right.',
+  'pct-intro': 'Per cent means per hundred, like 100 cents in a dollar.',
+  'pct-of': '10% trick: 10% of 70 is 7. So 20% is 14, and 5% is 3.5.',
+  'int-add': 'Same signs: add and keep the sign. Different signs: subtract, and keep the sign of the bigger one.',
+  'int-muldiv': 'Same signs make a plus. Different signs make a minus.',
+  'alg-ineq': 'The open mouth always faces the bigger number, like a hungry alligator: 8 > 3.',
+  'geo-angles': 'A straight line is 180°. All the way around is 360°. A triangle\'s angles add to 180°.',
+  'geo-area': 'Perimeter is the fence around the yard. Area is the grass inside.',
+  'geo-circle': 'C = πd: "Cherry pie delicious". A = πr²: "Apple pies are too".',
+  'stats-center': 'The median is the middle, like the median strip in the middle of a road. The mode is the most.',
+  'graph-slope': 'Slope is rise over run: up or down first, then across.',
+};
+
 export const learnFor = skill => LEARN[skill.id] || { idea: skill.desc, steps: [], tip: '' };

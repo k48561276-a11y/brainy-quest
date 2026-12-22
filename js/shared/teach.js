@@ -43,7 +43,7 @@ export function animateTeams(root) {
 }
 
 // How to spell a sound so speech voices say it as a sound, not as letter names (k would be "kay").
-const SPOKEN = { ee: 'eee', oo: 'ooo', f: 'fff', k: 'kuh', g: 'guh', sh: 'shh', ul: 'ull' };
+const SPOKEN = { t: 'tuh', d: 'duh', ee: 'eee', oo: 'ooo', f: 'fff', k: 'kuh', g: 'guh', sh: 'shh', ul: 'ull' };
 
 // Tap (or Enter on) a word to hear it said, and see it hop. Does nothing without speech.
 // `text` is what is said (the word, or the word and its team's sound); `note` is added to the tooltip.
@@ -77,7 +77,9 @@ export function hearExamples(root) {
     el.replaceChildren(...bits.map(b => (/^,/.test(b) || !b ? b : hearable(h('span', { class: 'hear-word' }, b), b))));
     n += bits.filter(b => b && !/^,/.test(b)).length;
   });
-  return n + root.querySelectorAll('.tiles[role="button"]').length;
+  // Animated words (magic e, word + ending): a tap replays the animation and says the finished word.
+  root.querySelectorAll('.me[data-word], .wc[data-word]').forEach(el => hearable(el, el.dataset.word));
+  return n + root.querySelectorAll('.tiles[role="button"], .me[data-word], .wc[data-word]').length;
 }
 
 // Tap a picture to play its animation again.

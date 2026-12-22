@@ -415,3 +415,14 @@ test('Times tables leans on the tables a player has not mastered', () => {
   const tricky = Array.from({ length: 50 }, () => genMulFacts(rng, [6, 7, 8, 9, 10, 11, 12], [6, 7, 8, 9, 10, 11, 12], [2]));
   assert.ok(tricky.every(p => !/\b2 ×|× 2 /.test(p.prompt)), 'a weak table outside the tier is not forced in');
 });
+
+test('math tricks: each belongs to a skill with steps (shown on its "How to do it" card) and is short', async () => {
+  const { LEARN, TRICKS } = await import('../js/math/learn.js');
+  assert.ok(Object.keys(TRICKS).length >= 25);
+  for (const [id, t] of Object.entries(TRICKS)) {
+    assert.ok(skillById(id), `${id} is a skill`);
+    assert.ok(LEARN[id]?.steps.length, `${id} has a How to do it card to show the trick on`);
+    assert.ok(t.split(/\s+/).length <= 25, `${id}: trick under 25 words`);
+    assert.ok(!t.includes('—'), id);
+  }
+});

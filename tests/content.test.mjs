@@ -466,12 +466,13 @@ test('a trophy is "near" in its last fifth (at least the last 1)', async () => {
 
 test('Spelling Patterns: every unit has 10+ questions, and every lit-up letter team is inside its word', () => {
   const units = ENGLISH_UNITS.filter(u => u.section === 'patterns');
-  assert.ok(units.length >= 9);
+  assert.ok(units.length >= 19);
   for (const u of units) {
     assert.ok(u.questions.length >= 10, `${u.id}: 10+ questions keep Watch first out of the quizzes`);
     for (const l of u.lessons) {
       const tiles = [...l.body.matchAll(/<b class="team-word" data-team="([^"]+)" data-sound="([a-z]+)">([^<]+)<\/b>/g)];
-      assert.ok(tiles.length >= 2, `${u.id} "${l.title}": shows lit-up example words, each with its team's sound`);
+      const moving = (l.body.match(/class="(me|wc) anim"/g) || []).length; // animated magic e and word + ending
+      assert.ok(tiles.length + moving >= 2, `${u.id} "${l.title}": shows lit-up or animated example words`);
       assert.equal(tiles.length, (l.body.match(/team-word/g) || []).length, `${u.id} "${l.title}": every lit-up word names its sound`);
       for (const [, team, , word] of tiles) assert.ok(word.toLowerCase().includes(team), `${u.id}: "${team}" is in "${word}"`);
     }
@@ -485,5 +486,23 @@ test('lesson card bodies are template strings, so an apostrophe in the text can 
     const cards = src.split('\n').filter(l => /^\s*L\(/.test(l));
     assert.ok(cards.length > 10, f);
     for (const l of cards) assert.match(l, /^\s*L\(('(\\.|[^'\\])*'|"(\\.|[^"\\])*"), `/, `${f}: use a template string for the card body: ${l.trim().slice(0, 60)}`);
+  }
+});
+
+test('WC shows each word + ending, and the finished word reads right', async () => {
+  const { WC } = await import('../js/english/content.js');
+  const read = html => html.replace(/^.*?→ /, '').replace(/<s class="wc-drop">[^<]*<\/s>/g, '').replace(/<[^>]+>/g, '');
+  for (const [b, x, w] of [['make', 'ing', 'making'], ['hope', 'ed', 'hoped'], ['hop', 'ing', 'hopping'], ['baby', 'es', 'babies'], ['knife', 's', 'knives'], ['help', 'ful', 'helpful']]) {
+    assert.equal(read(WC(b, x, w)), w, `${b} + ${x}`);
+  }
+  assert.match(WC('hope', 'ed', 'hoped'), /<s class="wc-drop">e<\/s>/, 'hope + ed drops the e');
+  assert.match(WC('hop', 'ing', 'hopping'), /<b class="wc-add">p<\/b>/, 'hop + ing adds a p');
+  assert.throws(() => WC('cat', 'ing', 'cats'));
+});
+
+test('every lesson unit has at least one tip or trick for the guide to say', async () => {
+  const { SUBJECTS } = await import('../js/lessons/subjects.js');
+  for (const subj of SUBJECTS) for (const u of subj.units) {
+    assert.ok(u.lessons.some(l => /class="tip"/.test(l.body)), `${subj.id}/${u.id} has no tip`);
   }
 });

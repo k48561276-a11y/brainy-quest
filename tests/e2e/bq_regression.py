@@ -1650,7 +1650,7 @@ MIDDLE_MATH2 = ['num-types', 'frac-mixed', 'money-commission', 'alg-props', 'alg
                 'geo-volume2', 'geo-transversal', 'stats-sample', 'stats-spread', 'stats-displays', 'stats-compound', 'graph-functions',
                 'graph-systems', 'graph-nonlinear', 'graph-polygons', 'graph-transform']
 NEW_ENGLISH = ['pronoun-case', 'verbals', 'verb-moods', 'reference', 'genres', 'summary', 'poetry', 'nonfiction-types', 'research', 'writing-process']
-PATTERNS = ['pt-ea', 'pt-igh-ough', 'pt-ph-gh', 'pt-le-al', 'pt-tion-sion', 'pt-ture-sure', 'pt-ie-ei', 'pt-eau', 'pt-cious']
+PATTERNS = ['pt-ai-ay', 'pt-c-k', 'pt-silent-e', 'pt-plurals', 'pt-ed', 'pt-ea', 'pt-ough', 'pt-drop-e', 'pt-double', 'pt-y-to-i', 'pt-able-ible', 'pt-igh-ough', 'pt-ph-gh', 'pt-le-al', 'pt-tion-sion', 'pt-ture-sure', 'pt-ie-ei', 'pt-eau', 'pt-cious']
 WORD_SOUNDS = ['ph-short-long', 'ph-magic-e', 'ph-digraphs', 'ph-blends', 'ph-endings', 'ph-vowel-teams', 'ph-diphthongs', 'ph-r-vowels', 'ph-soft-cg', 'ph-silent', 'ph-syllables', 'ph-tricky']
 
 
@@ -1724,11 +1724,18 @@ def t_word_sounds(f):
         f.page.wait_for_selector('.hear-word')
         f.page.locator('.hear-word', has_text='city').click()
         f.check(f.page.evaluate('window.__said')[-1] == 'city', 'tapping a Word Sounds example word does not say it')
+        # Word + ending pictures: "make + ing → making" replays and says the finished word when tapped
+        f.page.goto(f.page.url.replace('ph-soft-cg', 'pt-drop-e'))
+        f.page.wait_for_selector('.wc')
+        f.check(f.page.locator('.wc-row').first.inner_text().startswith('make + ing'), 'the word + ending picture does not show "make + ing"')
+        f.page.locator('.wc').first.click()
+        f.check(f.page.evaluate('window.__said')[-1] == 'making' and 'play' in f.page.locator('.wc').first.get_attribute('class'), 'tapping "making" does not replay and say it')
+        f.shot('drop-e-card')
     # Card 1 of every phonics and pattern unit: a screenshot to look at, no sideways scroll, every word inside the card.
     for unit in WORD_SOUNDS + PATTERNS:
         f.goto(f'/english/unit/{unit}', wait='.lesson .guide.hello')
         out = f.page.evaluate('''() => { const card = document.querySelector('.lesson').getBoundingClientRect();
-          return [...document.querySelectorAll('.lesson-body .tiles, .lesson-body .hear-word, .lesson-body li')]
+          return [...document.querySelectorAll('.lesson-body .tiles, .lesson-body .hear-word, .lesson-body li, .lesson-body .wc-row, .lesson-body .me')]
             .filter(e => { const r = e.getBoundingClientRect(); return r.left < card.left - 1 || r.right > card.right + 1; }).map(e => e.textContent.slice(0, 30)); }''')
         f.check(not out, f'{unit}: card 1 has words sticking out of the card: {out}')
         f.shot(f'card1-{unit}')
@@ -1743,6 +1750,11 @@ def t_word_sounds(f):
     f.page.locator('.skip-rows').click()
     f.check('play' in f.page.locator('.skip-rows').get_attribute('class'), 'tapping the picture does not replay it')
     f.shot('times-5s-learn')
+    # Hoot's memory trick on the How to do it card (Times 9s: the finger trick)
+    f.goto('/math/learn/mul-9s', wait='.skip-rows')
+    f.page.get_by_role('button', name='Next ›').click()
+    f.check('Finger trick' in f.page.locator('.guide.trick').inner_text(), 'Times 9s has no trick on the How to do it card')
+    f.shot('times-9s-trick')
     f.goto('/math/learn/frac-of', wait='.skip-rows')
     f.check(f.page.locator('.skip-rows .sr-off').count() == 1 and '3/4 of 20 = 15' in f.page.locator('.sr-sum').inner_text(), 'fraction-of picture lights 3 of 4 groups')
     f.goto('/math/learn/num-round', wait='.round-line.play')

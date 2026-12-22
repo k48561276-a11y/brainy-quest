@@ -115,7 +115,7 @@ export const SCRATCH_UNITS = [
   ]),
 
   U('sc-bounce', 'motion', 'Edges and Rotation Style', '🏓', [
-    L('Bouncing off the edge', `<p>A sprite that keeps moving will hit the edge of the stage. This block turns it around:</p>${S('events when green flag clicked', 'control forever', '  motion move (10) steps', '  motion if on edge, bounce')}<p>Now the sprite moves back and forth forever.</p>`),
+    L('Bouncing off the edge', `<p>A sprite that keeps moving will hit the edge of the stage. This block turns it around:</p>${S('events when green flag clicked', 'control forever', '  motion move (10) steps', '  motion if on edge, bounce')}<p>Now the sprite moves back and forth forever.</p><p class="tip">Trick: sprite upside down after a bounce? Set its rotation style to left-right.</p>`),
     L('Rotation style', `<p>When a bouncing sprite turns around, it may end up <b>upside down</b>. Fix it with:</p>${S('motion set rotation style [left-right v]')}<ul><li><b>left-right</b>: only faces left or right, never upside down.</li><li><b>don't rotate</b>: never turns its picture.</li><li><b>all around</b>: turns freely (the start setting).</li></ul>`),
   ], [
     { t: 'mc', q: 'What does "if on edge, bounce" do?', c: ['Turns the sprite around when it touches the edge', 'Makes the sprite jump up high when it moves', 'Stops the whole project when it reaches the edge', 'Hides the sprite as soon as it gets to the edge'], a: 'Turns the sprite around when it touches the edge', e: 'It bounces the sprite back when it reaches an edge.' },
@@ -158,7 +158,7 @@ export const SCRATCH_UNITS = [
   ]),
 
   U('sc-size', 'looks', 'Size, Effects and Layers', '✨', [
-    L('Size', `${S('looks change size by (10)', 'looks set size to (100) %')}<p>Size is a percent. <b>100%</b> is normal size, <b>50%</b> is half size and <b>200%</b> is double.</p>`),
+    L('Size', `${S('looks change size by (10)', 'looks set size to (100) %')}<p>Size is a percent. <b>100%</b> is normal size, <b>50%</b> is half size and <b>200%</b> is double.</p><p class="tip">Trick: 100% is normal size. 50% is half, 200% is double.</p>`),
     L('Graphic effects', `${S('looks change [color v] effect by (25)', 'looks set [ghost v] effect to (50)', 'looks clear graphic effects')}<p>Effects change how a sprite looks: <b>color</b>, <b>fisheye</b>, <b>whirl</b>, <b>pixelate</b>, <b>mosaic</b>, <b>brightness</b> and <b>ghost</b> (see-through). Ghost 100 is invisible.</p>`),
     L('Show, hide and layers', `${S('looks hide', 'looks show', 'looks go to [front v] layer', 'looks go [forward v] (1) layers')}<p><b>hide</b> and <b>show</b> make a sprite disappear and come back. When sprites overlap, <b>layers</b> decide which one is in front.</p>`),
   ], [
@@ -173,7 +173,7 @@ export const SCRATCH_UNITS = [
   ]),
 
   U('sc-sound', 'looks', 'Playing Sounds and Music', '🎵', [
-    L('Sound blocks', `<p><b>Sound</b> blocks are pink.</p>${S('sound play sound [Meow v] until done', 'sound start sound [Meow v]', 'sound stop all sounds')}<p><b>play sound until done</b> waits for the sound to finish before the next block. <b>start sound</b> begins the sound and goes straight on.</p>`),
+    L('Sound blocks', `<p><b>Sound</b> blocks are pink.</p>${S('sound play sound [Meow v] until done', 'sound start sound [Meow v]', 'sound stop all sounds')}<p><b>play sound until done</b> waits for the sound to finish before the next block. <b>start sound</b> begins the sound and goes straight on.</p><p class="tip">Trick: "start sound" moves right on; "play sound until done" waits for the end.</p>`),
     L('Volume and pitch', `${S('sound change volume by (-10)', 'sound set volume to (100) %', 'sound change [pitch v] effect by (10)')}<p>Volume is how loud. The <b>pitch</b> effect makes a sound higher or lower, like a squeaky or deep voice.</p>`),
     L('The Music extension', `<p>Click the <b>Add Extension</b> button at the bottom left to add <b>Music</b>. It gives you instruments and drums:</p>${S('music play drum [(1) Snare Drum v] for (0.25) beats', 'music play note (60) for (0.5) beats', 'music set instrument to [(1) Piano v]', 'music set tempo to (60)')}<p>Note <b>60</b> is middle C. Tempo is how fast the beats go.</p>`),
   ], [
@@ -266,7 +266,7 @@ export const SCRATCH_UNITS = [
 
   // ---------------- Sensing ----------------
   U('sc-touching', 'sensing', 'Touching, Keys and the Mouse', '🎯', [
-    L('Touching', `<p><b>Sensing</b> blocks are light blue. They let sprites notice things.</p>${S('control if <touching [Apple v]? :: sensing> then', '  sound start sound [Chomp v]')}<p><b>touching ...?</b> checks the mouse-pointer, the edge or another sprite. <b>touching color</b> checks if the sprite touches a color, great for walls or lava.</p>`),
+    L('Touching', `<p><b>Sensing</b> blocks are light blue. They let sprites notice things.</p>${S('control if <touching [Apple v]? :: sensing> then', '  sound start sound [Chomp v]')}<p><b>touching ...?</b> checks the mouse-pointer, the edge or another sprite. <b>touching color</b> checks if the sprite touches a color, great for walls or lava.</p><p class="tip">Trick: put touching inside if, inside forever, so it keeps checking.</p>`),
     L('Keys and the mouse', `${S('control forever', '  control if <key [right arrow v] pressed? :: sensing> then', '    motion change x by (10)')}<p><b>key pressed?</b> is true while a key is held down. <b>mouse down?</b> is true while the mouse button is pressed. <b>mouse x</b> and <b>mouse y</b> report where the mouse is.</p><p><b>distance to</b> reports how far away the mouse or another sprite is.</p>`),
   ], [
     { t: 'mc', q: 'What color are Sensing blocks?', c: ['Light blue', 'Orange', 'Purple', 'Pink'], a: 'Light blue', e: 'Sensing blocks are light blue.' },
@@ -280,7 +280,7 @@ export const SCRATCH_UNITS = [
   ]),
 
   U('sc-ask', 'sensing', 'Ask, Answer and the Timer', '❓', [
-    L('Asking questions', `${S('sensing ask [What is your name?] and wait', 'looks say (join [Hi ] (answer :: sensing) :: operators) for (2) seconds')}<p><b>ask and wait</b> shows a question and a box to type in. What the player types goes into the <b>answer</b> reporter.</p>`),
+    L('Asking questions', `${S('sensing ask [What is your name?] and wait', 'looks say (join [Hi ] (answer :: sensing) :: operators) for (2) seconds')}<p><b>ask and wait</b> shows a question and a box to type in. What the player types goes into the <b>answer</b> reporter.</p><p class="tip">Trick: answer only keeps the last reply. Save it in a variable to keep it.</p>`),
     L('The timer', `${S('sensing reset timer', 'control wait until <(timer :: sensing) > (10)>', 'looks say [Time is up!]')}<p>The <b>timer</b> counts seconds since the project started or since <b>reset timer</b>. It is handy for games with a time limit.</p>`),
     L('More sensing reporters', `<ul><li><b>loudness</b>: how loud the microphone hears (0 to 100).</li><li><b>current year</b> (or month, day, hour, minute...).</li><li><b>days since 2000</b>.</li><li><b>username</b>: the name of the Scratch user.</li><li><b>[x position] of [Cat]</b>: read another sprite's x, costume, size and more.</li></ul>`),
   ], [
@@ -313,7 +313,7 @@ export const SCRATCH_UNITS = [
 
   U('sc-logic', 'operators', 'Compare, And, Or, Not', '⚖️', [
     L('Comparing', `${S('control if <(score :: variables) = (10)> then', '  looks say [Level up!]')}<p><b>&gt;</b> (greater than), <b>&lt;</b> (less than) and <b>=</b> (equals) compare two values and give <b>true</b> or <b>false</b>. Scratch does not care about capital letters: "Cat" = "cat" is true.</p>`),
-    L('And, or, not', `<ul><li><b>and</b>: true only if <b>both</b> sides are true.</li><li><b>or</b>: true if <b>at least one</b> side is true.</li><li><b>not</b>: flips true to false and false to true.</li></ul>${S('control if <<touching [Key v]? :: sensing> and <touching [Door v]? :: sensing>> then', '  looks switch backdrop to [next room v]')}`),
+    L('And, or, not', `<ul><li><b>and</b>: true only if <b>both</b> sides are true.</li><li><b>or</b>: true if <b>at least one</b> side is true.</li><li><b>not</b>: flips true to false and false to true.</li></ul>${S('control if <<touching [Key v]? :: sensing> and <touching [Door v]? :: sensing>> then', '  looks switch backdrop to [next room v]')}<p class="tip">Trick: and needs both to be true. or needs just one.</p>`),
   ], [
     { t: 'mc', q: 'Is this true or false?', blocks: ['control if <(5) > (3)> then'], c: ['True', 'False'], a: 'True', e: '5 is greater than 3.' },
     { t: 'mc', q: 'Is "Cat" = "cat" true in Scratch?', c: ['True', 'False'], a: 'True', e: 'Scratch ignores capital letters when comparing.' },
@@ -403,7 +403,7 @@ export const SCRATCH_UNITS = [
   ]),
 
   U('sc-extensions', 'extensions', 'More Extensions', '🧰', [
-    L('Extensions add new blocks', `<p>The <b>Add Extension</b> button (bottom left) adds extra block categories:</p><ul><li><b>Music</b>: drums and instrument notes.</li><li><b>Pen</b>: drawing.</li><li><b>Video Sensing</b>: uses the camera to sense movement.</li><li><b>Text to Speech</b>: sprites speak out loud.</li><li><b>Translate</b>: change text into other languages.</li></ul>`),
+    L('Extensions add new blocks', `<p>The <b>Add Extension</b> button (bottom left) adds extra block categories:</p><ul><li><b>Music</b>: drums and instrument notes.</li><li><b>Pen</b>: drawing.</li><li><b>Video Sensing</b>: uses the camera to sense movement.</li><li><b>Text to Speech</b>: sprites speak out loud.</li><li><b>Translate</b>: change text into other languages.</li></ul><p class="tip">Trick: find them with the blue button at the bottom left.</p>`),
     L('Speaking and translating', `${S('extension speak (translate [hello] to [Spanish v] :: extension)')}<p>This says "hola" out loud! Text to Speech can also change the voice, like a giant or a kitten.</p><p>There are also extensions for hardware, like <b>micro:bit</b>, <b>Makey Makey</b> and <b>LEGO</b> robots, so your code can control things in the real world.</p>`),
   ], [
     { t: 'mc', q: 'Where do you add extensions?', c: ['The Add Extension button at the bottom left', 'In the Costumes tab, at the top', 'By clicking on the stage', 'By clicking the green flag'], a: 'The Add Extension button at the bottom left', e: 'That button opens the extension library.' },
@@ -417,7 +417,7 @@ export const SCRATCH_UNITS = [
 
   // ---------------- Making Projects ----------------
   U('sc-game', 'projects', 'Making a Game', '🎮', [
-    L('Plan first', `<p>Before coding, plan your game:</p><ul><li>Who is the <b>player</b> and how do they move?</li><li>What is the <b>goal</b> (catch apples, reach the door)?</li><li>How do you <b>score</b> or <b>lose</b>?</li></ul><p>Then build one small part at a time and test it.</p>`),
+    L('Plan first', `<p>Before coding, plan your game:</p><ul><li>Who is the <b>player</b> and how do they move?</li><li>What is the <b>goal</b> (catch apples, reach the door)?</li><li>How do you <b>score</b> or <b>lose</b>?</li></ul><p>Then build one small part at a time and test it.</p><p class="tip">Trick: make it work first, then make it pretty.</p>`),
     L('Player and score', `${S('events when green flag clicked', 'variables set [score v] to (0)', 'control forever', '  control if <key [left arrow v] pressed? :: sensing> then', '    motion change x by (-10)', '  control if <key [right arrow v] pressed? :: sensing> then', '    motion change x by (10)')}<p>The arrow keys move the player. Another sprite (an apple) falls and, when touching the player, changes the score by 1 and jumps back to the top.</p>`),
     L('Winning and losing', `${S('control wait until <(score :: variables) = (10)>', 'events broadcast [you win v]', 'control stop [all v]')}<p>Use <b>lives</b> or a <b>timer</b> to make it a challenge, a <b>broadcast</b> to show a win or game over screen, and a new backdrop for each level.</p>`),
   ], [
@@ -433,7 +433,7 @@ export const SCRATCH_UNITS = [
 
   U('sc-debug', 'projects', 'Finding and Fixing Bugs', '🐞', [
     L('What is a bug?', `<p>A <b>bug</b> is a mistake that makes a project do something you did not expect. Finding and fixing it is called <b>debugging</b>. Every coder makes bugs!</p><ul><li>Click a single block or script to run just that part.</li><li>Tick a variable to watch its value on the stage.</li><li>Add a <b>say</b> block to show a value while it runs.</li></ul>`),
-    L('Common Scratch bugs', `<ul><li>A script has <b>no hat block</b>, so it never starts.</li><li>Blocks are in the <b>wrong order</b>.</li><li>An animation has <b>no wait</b>, so it is too fast to see.</li><li>A variable was <b>never set</b> at the start.</li><li>An <b>if</b> is not inside <b>forever</b>, so it checks only once.</li><li>The code is on the <b>wrong sprite</b>.</li></ul>`),
+    L('Common Scratch bugs', `<ul><li>A script has <b>no hat block</b>, so it never starts.</li><li>Blocks are in the <b>wrong order</b>.</li><li>An animation has <b>no wait</b>, so it is too fast to see.</li><li>A variable was <b>never set</b> at the start.</li><li>An <b>if</b> is not inside <b>forever</b>, so it checks only once.</li><li>The code is on the <b>wrong sprite</b>.</li></ul><p class="tip">Trick: change one thing, then test.</p>`),
   ], [
     { t: 'mc', q: 'What is a bug?', c: ['A mistake that makes a project act wrong', 'A sprite that looks like an insect', 'A sound effect', 'A kind of extension'], a: 'A mistake that makes a project act wrong', e: 'Bugs are mistakes in code.' },
     { t: 'mc', q: 'Nothing happens when you click the green flag. What might be missing?', blocks: ['motion move (10) steps', 'looks say [Hi!]'], c: ['The "when green flag clicked" hat', 'A costume for the sprite to wear', 'A backdrop for the stage to show', 'A sound for the sprite to play'], a: 'The "when green flag clicked" hat', e: 'Without the hat, the flag does not start the script.' },
