@@ -1,37 +1,6 @@
-# Improvements backlog
+# Shipped improvements
 
-Proposals from the end of each working session (see CLAUDE.md). Pick one with "do #N"; when it ships, move it to Done with the commit.
-
-## Pending
-
-1. **Fix reported words from the report view.** `tools/reports.mjs` shows each reported word with its current meaning and sentence; a `--file` hint (which js/spelling file and line holds it) would make the fix one jump away.
-   - Proposed: 2026-11-28.
-2. **Order questions in English.** The steps kind fits English too: putting sentences of a short story or the writing-process steps in order.
-   - Proposed: 2026-11-28.
-3. **(Experience) Flash Sums with hands on screen.** Beginners could tap on-screen hands to keep the running total while numbers flash (and see it checked at the end), before moving to real hands only.
-   - Proposed: 2026-11-29, after Finger Math.
-4. **(Content) Keep strengthening the "why".** 135 short multiple choice explanations still never mention their answer (`content-review --why`); fixing about 20 per session ties each clue to its answer.
-   - Proposed: 2026-11-29, after 41 were strengthened.
-5. **(Process) Open an issue when the weekly check fails.** The weekly full check uploads screenshots on failure; opening a GitHub issue with the failing flows would make sure nobody misses it.
-   - Proposed: 2026-11-29, after the weekly workflow.
-6. **(Experience) Show why a fact came up.** Times tables now leans on weak tables, but the kid can't see it; a small chip like "Practising your 7s" on those questions would make the extra practice feel planned, not random.
-   - Proposed: 2026-12-08, after weak-table focus.
-7. **(Content) Lean on weak spots in other reviews too.** Division facts and Daily Mix could use the same `ctx` hook (`genAt(skill, tier, rng, ctx)`) to favour the tables or skills a player misses most.
-   - Proposed: 2026-12-08, after the generator context hook.
-8. **(Process) A quest coverage check.** Each quest's event is fired from a different screen (sessions, chest, shop); a unit test that every quest id is handled in `questEvent` and every `href` names a real route would catch a quest that can never finish.
-   - Proposed: 2026-12-08, after the Dress up quest.
-9. **(Content) Suffix rules in the spelling bee.** Drop the e, double or not and y to i are now taught; spelling lists with words like hopping, making and babies could quiz the rule ("hop + ing") and show the same animation after a miss.
-   - Proposed: 2026-12-09, after the suffix rule units.
-10. **(Experience) Animated pictures for more grammar and science cards.** The word + ending animation made rules visible; similar small animations could help elsewhere: a sentence splitting into subject and predicate, an apostrophe squeezing "do not" into "don't", and the water cycle moving.
-   - Proposed: 2026-12-09, after the Magic E and word + ending animations.
-11. **(Process) A tricks check in the content review.** Tips and tricks are now on every unit; content review could flag a trick that repeats the card's own text or a tip that names no example, so each one adds something new.
-   - Proposed: 2026-12-09, after tricks on every unit.
-12. **(Content) A taught-before-quizzed check.** "Hold your horses" was trimmed from the idioms card while the quiz still asked about it; content review could flag a quoted idiom or term in a question that no card in its unit mentions.
-   - Proposed: 2026-12-21, after testing the tricks and patterns release.
-13. **(Process) Split the browser suite by flow.** `--parallel` runs one process per viewport, so word_sounds alone takes about 6 minutes; a `--jobs N` option sharing flows between more processes would shorten every release check.
-   - Proposed: 2026-12-21, after testing the tricks and patterns release.
-14. **(Experience) Keep endings in one piece.** Endings like -ies and -ed can wrap after their hyphen on lesson cards and in the guide bubble ("-" on one line, "ies" on the next); wrap them so they never split.
-   - Proposed: 2026-12-21, after testing the tricks and patterns release.
+History of finished backlog work. Open ideas and bugs live in [GitHub Issues](https://github.com/sharatthk/brainy-quest/issues).
 
 ## Done
 
