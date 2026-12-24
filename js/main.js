@@ -69,7 +69,7 @@ function syncChrome() {
   if (theme !== lastTheme) {
     const root = document.documentElement;
     root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--brand2').trim();
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--browser-bar').trim();
     lastTheme = theme;
   }
   const el = document.getElementById('coin-count');

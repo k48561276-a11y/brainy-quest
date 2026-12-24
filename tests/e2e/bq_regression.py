@@ -1215,7 +1215,8 @@ def t_theme_color(f):
     for theme in ['Ocean', 'Forest', 'Candy', 'Space', 'Sunny']:
         f.page.locator('.shop-item', has_text=theme).click()
         f.check(f.page.evaluate('document.documentElement.dataset.theme') == theme.lower(), f'{theme} not applied')
-        color = f.page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--brand2').trim()")
+        token = '--bg' if theme == 'Space' else '--brand2'
+        color = f.page.evaluate("key => getComputedStyle(document.documentElement).getPropertyValue(key).trim()", token)
         f.check(color and f.page.locator('meta[name="theme-color"]').get_attribute('content') == color,
                 f'browser bar did not follow {theme}')
 
